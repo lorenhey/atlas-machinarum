@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 import numpy as np
 import os
 
@@ -52,7 +52,7 @@ MECHANISMS = {
     },
     "peaucellier": {
         "class": PeaucellierLipkin,
-        "params": {"a": 0.1, "b": 0.3, "c": 0.1},
+        "params": {"a": 0.1, "b": 0.28, "c": 0.14},
         "input_type": "oscillating_rotation",
         "output_type": "oscillating_linear"
     },
@@ -191,6 +191,15 @@ if os.path.exists(static_dir):
     js_dir = os.path.join(static_dir, "js")
     if os.path.exists(js_dir):
         app.mount("/js", StaticFiles(directory=js_dir), name="js")
+
+@app.get("/LICENSE", response_class=PlainTextResponse)
+def get_license():
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    license_path = os.path.join(repo_root, "LICENSE")
+    if os.path.exists(license_path):
+        with open(license_path, "r", encoding="utf-8") as f:
+            return f.read()
+    raise HTTPException(status_code=404, detail="LICENSE file not found")
 
 @app.get("/", response_class=HTMLResponse)
 def get_index():

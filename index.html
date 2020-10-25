@@ -1,149 +1,144 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es" data-theme="light" data-theme-pref="system">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATLAS MACHINARUM — Atlas Computacional de Mecanismos y Cinemática</title>
-    
-    <!-- Metadatos de ingeniería y Open Graph -->
-    <meta name="description" content="Atlas computacional y paramétrico de mecanismos planos, eslabonamientos cinemáticos, levas y trenes de engranajes. Solución analítica exacta y simulación interactiva en tiempo real.">
-    <meta name="author" content="Loren">
-    
-    <!-- Fuentes tipográficas técnicas -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- KaTeX para renderizado de fórmulas matemáticas -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-    
-    <!-- Estilos CAD Blueprint -->
+    <title>ATLAS MACHINARUM — Atlas computacional de mecanismos y cinemática plana</title>
+    <meta name="description" content="Atlas computacional y paramétrico de mecanismos planos, eslabonamientos cinemáticos, levas y trenes de engranajes con resolución analítica en tiempo real.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='7' y1='23' x2='13' y2='10' stroke='%23003d7a' stroke-width='2.5'/%3E%3Cline x1='13' y1='10' x2='25' y2='14' stroke='%23000000' stroke-width='2.5'/%3E%3Cline x1='25' y1='14' x2='25' y2='23' stroke='%23525252' stroke-width='2.5'/%3E%3Ccircle cx='7' cy='23' r='2.5' fill='%23991b1b'/%3E%3Ccircle cx='13' cy='10' r='2.5' fill='%23ffffff' stroke='%23000000' stroke-width='1.5'/%3E%3Ccircle cx='25' cy='14' r='2.5' fill='%23ffffff' stroke='%23000000' stroke-width='1.5'/%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23991b1b'/%3E%3C/svg%3E">
+    <script>
+        (function () {
+            var pref = "system";
+            try {
+                var saved = localStorage.getItem("atlas-theme-pref");
+                if (saved === "light" || saved === "dark" || saved === "system") {
+                    pref = saved;
+                }
+            } catch (e) {}
+            var isDark = pref === "dark" || (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            document.documentElement.setAttribute("data-theme-pref", pref);
+            document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        })();
+    </script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <!-- Header Superior de Navegación -->
-    <header>
-        <div class="brand">
-            <div class="brand-icon">AM</div>
-            <div>
-                <div class="brand-title">ATLAS MACHINARUM</div>
-                <div class="brand-subtitle">Atlas Computacional de Mecanismos y Cinemática Plana</div>
+    <header class="site-header">
+        <div class="header-top">
+            <div class="masthead-title-block">
+                <h1 class="brand-title">ATLAS MACHINARUM</h1>
+                <p class="brand-subtitle">Atlas computacional de mecanismos planos y cinemática analítica</p>
+            </div>
+
+            <div class="header-controls">
+                <div class="theme-control" role="group" aria-label="Tema visual">
+                    <span class="theme-label">Tema:</span>
+                    <div class="theme-segmented">
+                        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
+                        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+                        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+                    </div>
+                </div>
+                <a class="repo-link" href="https://github.com/lorenhey/atlas-machinarum" target="_blank" rel="noopener">Repositorio (GitHub)</a>
             </div>
         </div>
 
-        <nav class="nav-tabs">
-            <button class="nav-btn active" data-tab="tab-workbench">
-                <span>🔬</span> Laboratorio
-            </button>
-            <button class="nav-btn" data-tab="tab-theory">
-                <span>📐</span> Tratado y Ecuaciones
-            </button>
-            <button class="nav-btn" data-tab="tab-matrix">
-                <span>🔄</span> Matriz de Síntesis
-            </button>
-            <button class="nav-btn" data-tab="tab-history">
-                <span>📚</span> Historiografía
-            </button>
-            <button class="nav-btn" data-tab="tab-api">
-                <span>💻</span> API Python
-            </button>
+        <nav class="primary-nav" aria-label="Secciones principales">
+            <button type="button" class="nav-btn active" data-tab="tab-workbench">Laboratorio</button>
+            <button type="button" class="nav-btn" data-tab="tab-theory">Tratado y ecuaciones</button>
+            <button type="button" class="nav-btn" data-tab="tab-matrix">Matriz de síntesis</button>
+            <button type="button" class="nav-btn" data-tab="tab-history">Historiografía</button>
+            <button type="button" class="nav-btn" data-tab="tab-api">API Python</button>
         </nav>
-
-        <div class="header-actions">
-            <button class="theme-toggle-btn" id="btnToggleTheme">☀️ Claro</button>
-            <a href="https://github.com/lorenhey/atlas-machinarum" target="_blank" class="theme-toggle-btn" style="text-decoration:none; display:flex; align-items:center; gap:5px;">
-                <span>📦</span> GitHub
-            </a>
-        </div>
     </header>
 
-    <!-- Contenedor Principal de la Aplicación -->
     <main class="app-container">
 
-        <!-- ==================== TAB 1: LABORATORIO CINEMÁTICO (CAD WORKBENCH) ==================== -->
-        <section class="tab-content active" id="tab-workbench">
-            
-            <!-- Panel Lateral de Parámetros y Diagnóstico -->
+        <!-- ==================== TAB 1: LABORATORIO CINEMÁTICO ==================== -->
+        <section class="tab-content active" id="tab-workbench" aria-label="Laboratorio cinemático">
             <aside class="workbench-sidebar">
-                
-                <!-- Selector de Mecanismo -->
-                <div class="sidebar-section">
-                    <div class="section-title">
-                        <span>Mecanismo Activo</span>
-                        <span id="mechBadgeDof" class="mech-badge">1 GDL</span>
+                <fieldset class="panel-fieldset">
+                    <legend>Selección de mecanismo</legend>
+                    <div class="field-row">
+                        <label class="field-label" for="motionFilter">
+                            <span>Filtrar por transformación</span>
+                            <span id="motionFilterCount">11 disponibles</span>
+                        </label>
+                        <select id="motionFilter" class="native-select"></select>
                     </div>
-                    <select id="mechSelector" class="mech-selector-select"></select>
-                    <div id="mechBadgeFamily" class="mech-badge" style="margin-top: 8px;">Eslabonamientos Planos</div>
-                </div>
 
-                <!-- Parámetros Geométricos Reactivos -->
-                <div class="sidebar-section">
-                    <div class="section-title">
-                        <span>Parámetros de Diseño</span>
-                        <span style="font-size: 0.7rem; color: var(--accent); cursor: pointer;" id="btnResetParams">Valores Base</span>
+                    <div class="field-row">
+                        <label class="field-label" for="mechSelector">Mecanismo activo</label>
+                        <select id="mechSelector" class="native-select"></select>
+                    </div>
+
+                    <dl class="meta-list">
+                        <dt>Familia</dt>
+                        <dd id="mechMetaFamily">Eslabonamientos planos</dd>
+                        <dt>Movilidad</dt>
+                        <dd id="mechMetaDof">1 GDL</dd>
+                        <dt>Transformación</dt>
+                        <dd id="mechMetaMotion">Rotación continua → Rotación oscilante</dd>
+                    </dl>
+                </fieldset>
+
+                <fieldset class="panel-fieldset">
+                    <legend>Parámetros geométricos (SI)</legend>
+                    <div class="fieldset-header-bar">
+                        <button type="button" class="link-btn" id="btnResetParams">Restablecer valores base</button>
                     </div>
                     <div id="paramsContainer"></div>
-                </div>
+                </fieldset>
 
-                <!-- Telemetría y Métricas en Tiempo Real -->
-                <div class="sidebar-section">
-                    <div class="section-title">Diagnóstico Cinemático en Vivo</div>
-                    <div class="metrics-grid" id="metricsContainer"></div>
-                </div>
+                <fieldset class="panel-fieldset">
+                    <legend>Lecturas cinemáticas</legend>
+                    <div id="metricsContainer"></div>
+                </fieldset>
 
-                <!-- Herramientas de Análisis y Exportación -->
-                <div class="sidebar-section">
-                    <div class="section-title">Herramientas de Análisis</div>
-                    <button class="btn-action" id="btnSnapshotOverlay" style="width: 100%;">
-                        📸 Fijar Curva Testigo (Comparar)
-                    </button>
-                    <div class="btn-grid">
-                        <button class="btn-action" id="btnExportCSV">
-                            📊 Exportar CSV
-                        </button>
-                        <button class="btn-action" id="btnExportSVG">
-                            📐 Vectorial SVG
-                        </button>
+                <fieldset class="panel-fieldset">
+                    <legend>Comparación y exportación</legend>
+                    <div class="action-stack">
+                        <button type="button" class="btn-tech" id="btnSnapshotOverlay">Fijar curva testigo</button>
+                        <p class="overlay-status" id="overlayStatus" aria-live="polite"></p>
+                        <div class="btn-row">
+                            <button type="button" class="btn-tech" id="btnExportCSV">Exportar CSV</button>
+                            <button type="button" class="btn-tech" id="btnExportSVG">Exportar SVG</button>
+                        </div>
                     </div>
-                </div>
+                </fieldset>
             </aside>
 
-            <!-- Área de Visualización CAD (Canvas) -->
-            <div class="workbench-viewport">
-                <canvas id="cadCanvas"></canvas>
-
-                <!-- Herramientas de Visualización Flotantes Superiores -->
-                <div class="viewport-tools-top">
-                    <button class="tool-toggle-btn active" id="btnToggleTrajectory">
-                        <span>📈</span> Traza del Acoplador
-                    </button>
-                    <button class="tool-toggle-btn active" id="btnToggleVelocities">
-                        <span>🎯</span> Vectores Velocidad
-                    </button>
-                    <button class="tool-toggle-btn active" id="btnToggleLabels">
-                        <span>🏷️</span> Cotas y Nodos
-                    </button>
-                    <button class="tool-toggle-btn" id="btnResetView">
-                        <span>🔍</span> Centrar Vista
-                    </button>
+            <div class="workbench-stage">
+                <div class="stage-toolbar">
+                    <div class="toolbar-group">
+                        <label class="check-option"><input type="checkbox" id="chkTrajectory" checked> Traza</label>
+                        <label class="check-option"><input type="checkbox" id="chkVelocities" checked> Velocidades</label>
+                        <label class="check-option"><input type="checkbox" id="chkLabels" checked> Cotas y nodos</label>
+                        <label class="check-option"><input type="checkbox" id="chkGrid" checked> Cuadrícula</label>
+                        <button type="button" class="btn-inline" id="btnResetView">Centrar vista</button>
+                    </div>
+                    <span class="toolbar-hint">Arrastre: desplazar · Rueda: zoom · Espacio: pausa</span>
                 </div>
 
-                <!-- Barra Flotante Inferior de Reproducción y Scrubbing -->
-                <div class="viewport-controls-bottom">
-                    <button class="play-pause-btn" id="btnPlay" title="Pausar / Reanudar (Espacio)">⏸</button>
-                    <button class="btn-action" id="btnResetAngle" style="padding: 4px 8px; font-size: 0.75rem;" title="Reiniciar a 0°">0°</button>
+                <div class="canvas-wrap">
+                    <canvas id="cadCanvas" aria-label="Plano cinemático bidimensional"></canvas>
+                </div>
 
-                    <div class="scrub-container">
-                        <span style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">ÁNGULO:</span>
-                        <input type="range" class="angle-scrubber" id="angleScrubber" min="0" max="360" value="0">
-                        <span class="angle-readout" id="angleReadout">0°</span>
+                <div class="stage-playback">
+                    <div class="playback-buttons">
+                        <button type="button" class="btn-inline" id="btnPlay" title="Pausar o reanudar (Espacio)">Pausar</button>
+                        <button type="button" class="btn-inline" id="btnResetAngle" title="Llevar ángulo de entrada a 0°">0°</button>
                     </div>
 
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">VEL:</span>
+                    <div class="scrub-container">
+                        <label class="scrub-label" for="angleScrubber">Entrada θ:</label>
+                        <input type="range" class="angle-scrubber" id="angleScrubber" min="0" max="360" step="1" value="0">
+                        <span class="angle-readout" id="angleReadout">0° (0.00 rad)</span>
+                    </div>
+
+                    <div class="speed-control">
+                        <label for="speedSelector">Velocidad:</label>
                         <select class="speed-select" id="speedSelector">
                             <option value="0.25">0.25×</option>
                             <option value="0.5">0.5×</option>
@@ -157,182 +152,193 @@
         </section>
 
         <!-- ==================== TAB 2: TRATADO Y ECUACIONES ==================== -->
-        <section class="tab-content" id="tab-theory">
-            <div class="doc-container">
-                <div class="doc-hero">
-                    <h1>Tratado de Cinemática Analítica de Mecanismos Planos</h1>
-                    <p>Fundamentos matemáticos, ecuaciones de lazo vectorial, condiciones de Grashof, ángulos de transmisión y métodos de síntesis analítica en ingeniería mecánica.</p>
-                </div>
+        <section class="tab-content" id="tab-theory" aria-label="Tratado y ecuaciones">
+            <div class="doc-scroll">
+                <article class="doc-container">
+                    <header class="doc-header">
+                        <h1>Tratado de cinemática analítica de mecanismos planos</h1>
+                        <p class="doc-lead">Ecuaciones de lazo vectorial, criterio de movilidad, condiciones de Grashof, ángulos de transmisión y fichas analíticas de los 11 mecanismos implementados.</p>
+                    </header>
 
-                <div class="doc-card">
-                    <h2>Criterio de Grübler-Kutzbach para Grados de Libertad</h2>
-                    <p>La movilidad o número de grados de libertad ($M$) de un mecanismo plano compuesto por $n$ eslabones rígidos conectados mediante $j_1$ pares cinemáticos inferiores de un grado de libertad (revolución $R$ o prismáticos $P$) y $j_2$ pares cinemáticos superiores de dos grados de libertad (contacto de rodadura pura o leva-seguidor) se formula estrictamente mediante la ecuación de Kutzbach:</p>
-                    
-                    <div class="math-block">
-                        $$M = 3(n - 1) - 2 j_1 - j_2$$
-                    </div>
+                    <nav class="doc-toc" aria-label="Índice del tratado">
+                        <p class="doc-toc-title">Índice de mecanismos</p>
+                        <ul class="doc-toc-list" id="theoryTocList"></ul>
+                    </nav>
 
-                    <p>Para un eslabonamiento de cuatro barras elemental ($n = 4$ eslabones, $j_1 = 4$ articulaciones de pasador, $j_2 = 0$):</p>
-                    <div class="math-block">
-                        $$M = 3(4 - 1) - 2(4) - 0 = 9 - 8 = 1$$
-                    </div>
-                    <p>Esto demuestra que basta especificar una única coordenada independiente (típicamente el ángulo de la manivela motriz $\theta_2$) para determinar de manera unívoca la posición, velocidad y aceleración de todos los demás componentes del sistema.</p>
-                </div>
+                    <section class="doc-section">
+                        <h2>Criterio de Grübler-Kutzbach para movilidad plana</h2>
+                        <p>La movilidad o número de grados de libertad (<em>M</em>) de un mecanismo plano formado por <em>n</em> eslabones rígidos vinculados mediante <em>j</em><sub>1</sub> pares inferiores de un grado de libertad (revolución <em>R</em> o prismático <em>P</em>) y <em>j</em><sub>2</sub> pares superiores de dos grados de libertad (leva-seguidor o rodadura con deslizamiento) se expresa como:</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>M</mi><mo>=</mo><mn>3</mn><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+                                <mo>−</mo><mn>2</mn><msub><mi>j</mi><mn>1</mn></msub>
+                                <mo>−</mo><msub><mi>j</mi><mn>2</mn></msub>
+                            </math>
+                        </div>
+                        <p>Para un cuadrilátero articulado plano (<em>n</em> = 4, <em>j</em><sub>1</sub> = 4, <em>j</em><sub>2</sub> = 0):</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>M</mi><mo>=</mo><mn>3</mn><mo>(</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo>)</mo>
+                                <mo>−</mo><mn>2</mn><mo>(</mo><mn>4</mn><mo>)</mo><mo>−</mo><mn>0</mn>
+                                <mo>=</mo><mn>1</mn>
+                            </math>
+                        </div>
+                        <p>El criterio asume restricciones geométricamente independientes; existen mecanismos sobreconstrainidos (como el paralelogramo doble o eslabonamientos de Sarrus) donde la movilidad real supera el valor algebraico de la fórmula.</p>
+                    </section>
 
-                <div class="doc-card">
-                    <h2>Ley de Grashof y Clasificación de Eslabonamientos</h2>
-                    <p>Para un cuadrilátero articulado plano de cuatro barras con longitudes ordenadas $s \le p \le q \le l$, donde $s$ es el eslabón más corto y $l$ es el más largo:</p>
-                    <div class="math-block">
-                        $$s + l \le p + q$$
-                    </div>
-                    <ul>
-                        <li><strong>Si $s + l < p + q$ (Clase I de Grashof)</strong>: Al menos un eslabón puede describir una rotación continua completa de $360^\circ$.
-                            <ul>
-                                <li><strong>Manivela-Balancín</strong>: El eslabón más corto $s$ es la manivela de entrada acoplada a la bancada.</li>
-                                <li><strong>Doble Manivela (Drag-Link)</strong>: El eslabón más corto $s$ es la bancada fija; ambos eslabones laterales completan giros continuos.</li>
-                                <li><strong>Doble Balancín de Grashof</strong>: El eslabón más corto $s$ es el acoplador flotante; ninguno de los dos eslabones pivotados a tierra gira $360^\circ$.</li>
-                            </ul>
-                        </li>
-                        <li><strong>Si $s + l = p + q$ (Clase de Punto de Cambio)</strong>: Existen configuraciones singulares donde todos los eslabones quedan colineales (riesgo de indeterminación de bifurcación).</li>
-                        <li><strong>Si $s + l > p + q$ (Clase II - No-Grashof)</strong>: Ningún eslabón es capaz de girar $360^\circ$ de manera continua; todos los eslabones actúan como balancines oscilantes entre límites geométricos extremos.</li>
-                    </ul>
-                </div>
+                    <section class="doc-section">
+                        <h2>Ley de Grashof en eslabonamientos de cuatro barras</h2>
+                        <p>Ordenando las longitudes de las cuatro barras como <em>s</em> ≤ <em>p</em> ≤ <em>q</em> ≤ <em>l</em>, la existencia de al menos un eslabón con rotación continua de 360° exige:</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>s</mi><mo>+</mo><mi>l</mi><mo>≤</mo><mi>p</mi><mo>+</mo><mi>q</mi>
+                            </math>
+                        </div>
+                        <ul>
+                            <li><strong>Clase I (<em>s</em> + <em>l</em> &lt; <em>p</em> + <em>q</em>)</strong>: según qué barra ocupe el eslabón más corto <em>s</em>, se obtiene manivela-balancín (<em>s</em> es la entrada), doble manivela (<em>s</em> es la bancada) o doble balancín de Grashof (<em>s</em> es el acoplador).</li>
+                            <li><strong>Punto de cambio (<em>s</em> + <em>l</em> = <em>p</em> + <em>q</em>)</strong>: existen configuraciones colineales singulares con bifurcación de rama de ensamblaje.</li>
+                            <li><strong>Clase II o No-Grashof (<em>s</em> + <em>l</em> &gt; <em>p</em> + <em>q</em>)</strong>: ningún eslabón gira 360°; todas las barras articuladas a tierra oscilan entre límites geométricos.</li>
+                        </ul>
+                    </section>
 
-                <!-- Contenedor dinámico de artículos por mecanismo -->
-                <div id="theoryArticles"></div>
+                    <div id="theoryArticles"></div>
+                </article>
             </div>
         </section>
 
-        <!-- ==================== TAB 3: MATRIZ DE TRANSFORMACIÓN CINEMÁTICA ==================== -->
-        <section class="tab-content" id="tab-matrix">
-            <div class="doc-container">
-                <div class="doc-hero">
-                    <h1>Matriz de Síntesis de Movimiento</h1>
-                    <p>Mapa de ingeniería para seleccionar mecanismos en función del tipo de movimiento de entrada disponible y el movimiento de salida requerido. Hacé clic en cualquier mecanismo para cargarlo en el laboratorio.</p>
-                </div>
+        <!-- ==================== TAB 3: MATRIZ DE SÍNTESIS ==================== -->
+        <section class="tab-content" id="tab-matrix" aria-label="Matriz de síntesis de movimiento">
+            <div class="doc-scroll">
+                <article class="doc-container">
+                    <header class="doc-header">
+                        <h1>Matriz de síntesis de movimiento</h1>
+                        <p class="doc-lead">Selección de mecanismos según el movimiento disponible en la entrada y el movimiento requerido en la salida. Seleccione un mecanismo para cargarlo directamente en el laboratorio.</p>
+                    </header>
 
-                <div class="doc-card">
-                    <h2>Taxonomía de Transformación Cinemática</h2>
-                    <p>En el diseño mecánico de maquinaria industrial y de procesos, el problema inverso o de síntesis parte de la especificación cinemática de la carga. La siguiente matriz formaliza la selección óptima:</p>
+                    <section class="doc-section">
+                        <h2>Transformaciones cinemáticas</h2>
+                        <p>El problema inverso (síntesis) parte de la especificación del movimiento de salida deseado y evalúa qué familias topológicas pueden materializarlo con márgenes aceptables de ángulo de transmisión y complejidad constructiva.</p>
 
-                    <table class="matrix-table">
-                        <thead>
-                            <tr>
-                                <th>Movimiento de Entrada</th>
-                                <th>Movimiento de Salida</th>
-                                <th>Mecanismos Disponibles</th>
-                                <th>Criterio de Ingeniería y Distinción</th>
-                            </tr>
-                        </thead>
-                        <tbody id="matrixTableBody"></tbody>
-                    </table>
-                </div>
+                        <table class="tech-table">
+                            <thead>
+                                <tr>
+                                    <th>Entrada</th>
+                                    <th>Salida</th>
+                                    <th>Mecanismos en el atlas</th>
+                                    <th>Criterio de selección</th>
+                                </tr>
+                            </thead>
+                            <tbody id="matrixTableBody"></tbody>
+                        </table>
+                    </section>
+                </article>
             </div>
         </section>
 
-        <!-- ==================== TAB 4: HISTORIOGRAFÍA Y LINAJE INDUSTRIAL ==================== -->
-        <section class="tab-content" id="tab-history">
-            <div class="doc-container">
-                <div class="doc-hero">
-                    <h1>Historiografía y Genealogía de la Mecánica</h1>
-                    <p>Evolución de los mecanismos desde la antigüedad clásica y el Renacimiento hasta la cinemática analítica moderna de Reuleaux y Freudenstein.</p>
-                </div>
+        <!-- ==================== TAB 4: HISTORIOGRAFÍA ==================== -->
+        <section class="tab-content" id="tab-history" aria-label="Historiografía de la cinemática">
+            <div class="doc-scroll">
+                <article class="doc-container">
+                    <header class="doc-header">
+                        <h1>Historiografía de la cinemática de mecanismos</h1>
+                        <p class="doc-lead">Hitos fundamentales desde los accionamientos hidráulicos de la antigüedad tardía hasta la sistematización analítica de Reuleaux y Freudenstein.</p>
+                    </header>
 
-                <div class="doc-card">
-                    <h2>1. El Nacimiento de la Biela-Manivela y la Transformación del Movimiento</h2>
-                    <p>La conversión cinemática entre movimiento rotativo continuo y vaivén alternativo marca la frontera entre la herramienta manual y la máquina autómata. El testimonio arqueológico e ingenieril más antiguo de un mecanismo de biela-manivela con transmisión por engranajes se encuentra en el aserradero hidráulico romano de Hierápolis (Frigia, actual Turquía), datado en la segunda mitad del siglo III d.C. En él, una rueda hidráulica movía una manivela que, mediante bielas de madera y bronce, accionaba dos sierras alternativas de vaivén para cortar bloques de mármol.</p>
-                    <p>Durante la Edad de Oro del Islam, el polímata e ingeniero Al-Jazari (1206) en su monumental <em>Kitāb fī ma'rifat al-hiyal al-handasiyya</em> (El libro del conocimiento de los dispositivos mecánicos ingeniosos) formalizó la biela-manivela para bombas hidráulicas de doble efecto con válvulas de retención cónicas, adelantándose en más de dos siglos a los cuadernos de Francesco di Giorgio Martini y Leonardo da Vinci.</p>
-                </div>
+                    <section class="doc-section">
+                        <h2>1. Biela-manivela y conversión de movimiento</h2>
+                        <p>El registro arqueológico más temprano de una biela-manivela accionada por rueda hidráulica corresponde al aserradero romano de Hierápolis (Frigia, segunda mitad del siglo III d.C.), empleado para cortar bloques de mármol mediante dos sierras alternativas simultáneas.</p>
+                        <p>En 1206, Al-Jazari documentó en <em>Kitāb fī ma'rifat al-hiyal al-handasiyya</em> bombas hidráulicas de doble efecto con manivela y biela, más de dos siglos antes de los cuadernos técnicos de Francesco di Giorgio Martini y Leonardo da Vinci.</p>
+                    </section>
 
-                <div class="doc-card">
-                    <h2>2. La Búsqueda de la Línea Recta: De Watt a Peaucellier</h2>
-                    <p>En el siglo XVIII, la fabricación de cilindros de vapor de gran diámetro presentaba una limitación crítica: no existían máquinas herramientas capaces de mecanizar guías prismáticas (correderas) de acero perfectamente planas y con suficiente resistencia al desgaste por fricción.</p>
-                    <p>James Watt se vio obligado a inventar en 1784 el <em>paralelogramo articulado de Watt</em> para guiar el vástago del émbolo en línea casi recta mediante articulaciones giratorias puras (las cuales podían ser torneadas y pulidas con excelente precisión en un torno simple). Watt escribió a su hijo:</p>
-                    <blockquote style="border-left: 3px solid var(--accent); padding-left: 15px; margin: 15px 0; font-style: italic; color: var(--text-muted);">
-                        "Aunque no me enorgullezco fácilmente de nada de lo que he hecho, estoy más orgulloso del movimiento de línea recta que de cualquier otra invención mecánica que haya concebido."
-                    </blockquote>
-                    <p>No obstante, la solución de Watt era una aproximación basada en el punto de inflexión de una curva lemniscata de quinto grado. Durante ocho décadas, la comunidad matemática debatió si era posible generar una línea recta <strong>matemáticamente exacta</strong> empleando exclusivamente juntas de revolución (pasadores cilíndricos). La respuesta afirmativa llegó en 1864 con Charles-Nicolas Peaucellier y en 1870 con Yom Tov Lipkin, demostrando el poder de la geometría proyectiva e inversión circular en el diseño de mecanismos.</p>
-                </div>
+                    <section class="doc-section">
+                        <h2>2. El problema de la línea recta: de Watt a Peaucellier-Lipkin</h2>
+                        <p>En el siglo XVIII no existían cepilladoras capaces de mecanizar guías prismáticas largas con precisión y baja fricción para los cilindros de vapor. En 1784 James Watt ideó el paralelogramo articulado que guiaba el vástago con una aproximación basada en el punto de inflexión de una curva de grado superior:</p>
+                        <blockquote class="doc-quote">
+                            «Aunque no me enorgullezco fácilmente de nada de lo que he hecho, estoy más orgulloso del movimiento paralelo que de cualquier otra invención mecánica que haya concebido.» — James Watt
+                        </blockquote>
+                        <p>Durante ochenta años se debatió si era posible trazar una recta exacta empleando solo pares de revolución. La demostración constructiva llegó con Charles-Nicolas Peaucellier (1864) y Yom Tov Lipkin (1870) mediante inversión geométrica en el plano.</p>
+                    </section>
 
-                <div class="doc-card">
-                    <h2>3. Franz Reuleaux y la Cinemática como Ciencia Rigurosa</h2>
-                    <p>En 1876, el ingeniero y profesor alemán Franz Reuleaux publicó su obra cumbre <em>Theoretische Kinematik: Grundzüge einer Theorie des Maschinenwesens</em>. Reuleaux revolucionó la ingeniería al independizar el estudio de las máquinas de la dinámica de fuerzas:</p>
-                    <ul style="margin-left: 20px; line-height: 1.8;">
-                        <li>Definió el <strong>par cinemático</strong> como la restricción geométrica mutua de dos cuerpos rígidos en contacto.</li>
-                        <li>Clasificó los pares en <em>inferiores</em> (contacto de superficie: revolución, prismático, helicoidal) y <em>superiores</em> (contacto de línea o punto: levas, engranajes).</li>
-                        <li>Estableció la noción de <strong>cadena cinemática cerrada</strong> y la <strong>inversión cinemática</strong> (fijar distintos eslabones de una misma cadena para obtener mecanismos funcionalmente diversos).</li>
-                    </ul>
-                </div>
+                    <section class="doc-section">
+                        <h2>3. Franz Reuleaux y la teoría de cadenas cinemáticas</h2>
+                        <p>En 1876 Franz Reuleaux publicó <em>Theoretische Kinematik</em>, independizando la geometría del movimiento del análisis de fuerzas:</p>
+                        <ul>
+                            <li>Definió el <strong>par cinemático</strong> a partir de la restricción geométrica entre dos cuerpos rígidos en contacto.</li>
+                            <li>Distinguió pares <em>inferiores</em> (contacto superficial: revolución, prismático, helicoidal) de pares <em>superiores</em> (contacto de línea o punto: levas, perfiles dentados).</li>
+                            <li>Estableció los conceptos de <strong>cadena cinemática cerrada</strong> e <strong>inversión cinemática</strong>, base de la clasificación moderna de mecanismos.</li>
+                        </ul>
+                    </section>
+                </article>
             </div>
         </section>
 
-        <!-- ==================== TAB 5: API PYTHON Y CÓDIGO ==================== -->
-        <section class="tab-content" id="tab-api">
-            <div class="doc-container">
-                <div class="doc-hero">
-                    <h1>Biblioteca Científica en Python (API)</h1>
-                    <p>Uso de <code>atlas_machinarum</code> como paquete de Python para simulación numérica, verificación cinemática y análisis de Grashof en entornos de ingeniería.</p>
-                </div>
+        <!-- ==================== TAB 5: API PYTHON ==================== -->
+        <section class="tab-content" id="tab-api" aria-label="Documentación de la API en Python">
+            <div class="doc-scroll">
+                <article class="doc-container">
+                    <header class="doc-header">
+                        <h1>Biblioteca científica en Python</h1>
+                        <p class="doc-lead">Uso del paquete <code>atlas_machinarum</code> para cálculo cinemático paramétrico, clasificación de Grashof, servidor local y pruebas automatizadas.</p>
+                    </header>
 
-                <div class="doc-card">
-                    <h2>Instalación del Paquete</h2>
-                    <p>El código fuente de <strong>Atlas Machinarum</strong> está estructurado como una biblioteca estándar de Python con soporte para CLI:</p>
-                    <pre class="code-block">git clone https://github.com/lorenhey/atlas-machinarum.git
+                    <section class="doc-section">
+                        <h2>Instalación local</h2>
+                        <p>El repositorio se instala como paquete editable de Python e incluye interfaz de línea de comandos (<code>atlas-machinarum</code>):</p>
+                        <pre class="code-block"><code>git clone https://github.com/lorenhey/atlas-machinarum.git
 cd atlas-machinarum
-pip install -e .</pre>
-                </div>
+pip install -e .</code></pre>
+                    </section>
 
-                <div class="doc-card">
-                    <h2>Ejemplo: Análisis Cinemático de Cuatro Barras</h2>
-                    <pre class="code-block">import numpy as np
+                    <section class="doc-section">
+                        <h2>Cuatro barras: condición de Grashof y ángulo de transmisión</h2>
+                        <pre class="code-block"><code>import numpy as np
 from atlas_machinarum.library import FourBar
 
-# Instanciar mecanismo de 4 barras:
-# ground=0.20 m, crank=0.05 m, coupler=0.15 m, rocker=0.15 m
+# Longitudes en metros (SI)
 fb = FourBar(ground=0.20, crank=0.05, coupler=0.15, rocker=0.15, cp_length=0.10, cp_angle=0.5)
 
-# Diagnosticar condición de Grashof
 print("Condición de Grashof:", fb.grashof_condition())
-# Salida: CRANK_ROCKER
+# CRANK_ROCKER
 
-# Resolver estado cinemático para un ángulo de manivela theta2 = pi/4 (45°)
 state = fb.solve(theta2=np.pi / 4)
+print("Articulación A:", state.points["A"])
+print("Articulación B:", state.points["B"])
+print("Punto acoplador P:", state.points["P"])
+print("Ángulo de transmisión (rad):", state.metrics["transmission_angle"])</code></pre>
+                    </section>
 
-print("Coordenadas articulación A (manivela):", state.points["A"])
-print("Coordenadas articulación B (balancín):", state.points["B"])
-print("Punto del acoplador P:", state.points["P"])
-print("Ángulo de transmisión (rad):", state.metrics["transmission_angle"])</pre>
-                </div>
+                    <section class="doc-section">
+                        <h2>Biela-manivela: puntos muertos y carrera</h2>
+                        <pre class="code-block"><code>import numpy as np
+from atlas_machinarum.library import SliderCrank
 
-                <div class="doc-card">
-                    <h2>Biela-Manivela y Verificación de Puntos Muertos</h2>
-                    <pre class="code-block">from atlas_machinarum.library import SliderCrank
-import numpy as np
-
-# Definir biela-manivela centrada (offset = 0)
 sc = SliderCrank(crank=0.05, rod=0.20, offset=0.0)
 
-# Punto muerto superior (theta = 0)
 pms = sc.solve(0.0)
-print("Posición PMS:", pms.points["B"][0]) # R + L = 0.25 m
-
-# Punto muerto inferior (theta = pi)
 pmi = sc.solve(np.pi)
-print("Posición PMI:", pmi.points["B"][0]) # L - R = 0.15 m
-print("Carrera total:", pms.points["B"][0] - pmi.points["B"][0]) # 2 * R = 0.10 m</pre>
-                </div>
 
-                <div class="doc-card">
-                    <h2>Ejecución de la Suite de Pruebas Automatizadas</h2>
-                    <pre class="code-block">pytest</pre>
-                </div>
+print("PMS (m):", pms.points["B"][0])       # R + L = 0.25
+print("PMI (m):", pmi.points["B"][0])       # L - R = 0.15
+print("Carrera (m):", pms.points["B"][0] - pmi.points["B"][0])  # 0.10</code></pre>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>CLI y verificación</h2>
+                        <pre class="code-block"><code>atlas-machinarum list
+atlas-machinarum serve --port 8000
+pytest</code></pre>
+                    </section>
+                </article>
             </div>
         </section>
 
     </main>
 
-    <!-- Script Principal de la Aplicación -->
-    <script type="module" src="js/app.js"></script>
+    <footer class="site-footer">
+        <span>ATLAS MACHINARUM — Dominio público (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a> · <a href="LICENSE" target="_blank" rel="noopener">LICENSE</a>).</span>
+        <span>Obra original libre de restricciones; las dependencias externas del paquete Python conservan sus licencias originales.</span>
+    </footer>
 
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

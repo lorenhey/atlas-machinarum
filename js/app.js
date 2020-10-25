@@ -1,97 +1,327 @@
 /**
- * ATLAS MACHINARUM - Aplicación Interactiva y Renderizador CAD
- * Autor: Loren
+ * ATLAS MACHINARUM — Aplicación interactiva y plano cinemático 2D
+ * HTML5 Canvas puro, sin dependencias externas.
+ * Dedicado al dominio público (CC0 1.0 Universal).
  */
 
 import { KinematicsEngine } from './kinematics.js';
-import { MECHANISM_CATALOG, MOTION_TRANSFORM_MATRIX } from './theory.js';
+import { MECHANISM_CATALOG, MOTION_FILTERS, MOTION_TRANSFORM_MATRIX } from './theory.js';
+
+const THEME_STORAGE_KEY = 'atlas-theme-pref';
+
+const METRIC_SPEC = {
+    stroke_pos: { label: 'Posición corredera (x_B)', unit: 'm', digits: 4 },
+    rod_angle_deg: { label: 'Ángulo de biela (φ)', unit: '°', digits: 2 },
+    slider_velocity: { label: 'Velocidad corredera (v_B)', unit: 'm/s', digits: 4 },
+    grashof: { label: 'Condición geométrica', type: 'text' },
+    transmission_angle_deg: { label: 'Ángulo de transmisión (μ)', unit: '°', digits: 2 },
+    transmission_quality: { label: 'Calidad de transmisión', type: 'status', flagKey: 'transmission_ok' },
+    grashof_type: { label: 'Clasificación Grashof', type: 'text' },
+    coupler_angle_deg: { label: 'Ángulo del acoplador (θ₃)', unit: '°', digits: 2 },
+    displacement: { label: 'Desplazamiento (x)', unit: 'm', digits: 4 },
+    velocity: { label: 'Velocidad (v)', unit: 'm/s', digits: 4 },
+    acceleration: { label: 'Aceleración (a)', unit: 'm/s²', digits: 4 },
+    harmonic_purity: { label: 'Perfil armónico', type: 'text' },
+    engaged: { label: 'Estado del ciclo', type: 'text' },
+    driven_angle_deg: { label: 'Ángulo conducido', unit: '°', digits: 2 },
+    crank_radius: { label: 'Radio manivela (R₂)', unit: 'm', digits: 4 },
+    wheel_radius: { label: 'Radio cruz (R₃)', unit: 'm', digits: 4 },
+    dwell_ratio: { label: 'Fracción de reposo', type: 'text' },
+    gear_ratio: { label: 'Relación de transmisión', type: 'text' },
+    center_distance: { label: 'Distancia entre centros', unit: 'm', digits: 4 },
+    pitch_r1: { label: 'Radio primitivo r₁', unit: 'm', digits: 4 },
+    pitch_r2: { label: 'Radio primitivo r₂', unit: 'm', digits: 4 },
+    type: { label: 'Configuración', type: 'text' },
+    ratio_carrier: { label: 'Relación ω_c / ω_s', unit: '', digits: 4 },
+    carrier_angle_deg: { label: 'Ángulo portasatélites', unit: '°', digits: 2 },
+    planet_spin_deg: { label: 'Giro del satélite', unit: '°', digits: 2 },
+    reduction: { label: 'Reducción (sol : brazo)', type: 'text' },
+    mesh_closure: { label: 'Cierre de malla', type: 'status', flagKey: 'mesh_ok' },
+    line_x: { label: 'Abscisa trazador (x_P)', unit: 'm', digits: 5 },
+    theoretical_x: { label: 'Recta teórica k²/(2a)', unit: 'm', digits: 5 },
+    error_straightness: { label: 'Desviación de rectitud', unit: 'm', digits: 6 },
+    potency: { label: 'Potencia de inversión (k²)', unit: 'm²', digits: 4 },
+    vertical_pos: { label: 'Ordenada trazador (y_P)', unit: 'm', digits: 4 },
+    straightness_plane_height: { label: 'Plano teórico (1.5 a)', unit: 'm', digits: 4 },
+    deviation: { label: 'Desviación vertical', unit: 'm', digits: 5 },
+    scale_ratio: { label: 'Factor de escala (k)', type: 'text' },
+    input_pos: { label: 'Entrada D_in (x, y)', type: 'point', unit: 'm' },
+    output_pos: { label: 'Salida C_out (x, y)', type: 'point', unit: 'm' },
+    lift_mm: { label: 'Alzada instantánea (s)', unit: 'mm', digits: 2 },
+    pressure_angle_deg: { label: 'Ángulo de presión (φ)', unit: '°', digits: 2 },
+    roller_height: { label: 'Altura centro rodillo', unit: 'm', digits: 4 },
+    teeth_count: { label: 'Número de dientes (Z)', unit: '', digits: 0 },
+    pitch_angle_deg: { label: 'Paso angular (Δθ)', unit: '°', digits: 2 },
+    phase: { label: 'Fase del trinquete', type: 'text' },
+    direction: { label: 'Sentido', type: 'text' }
+};
+
+const HIDDEN_METRIC_KEYS = new Set([
+    'transmission_ok',
+    'mesh_ok',
+    'sun_radius',
+    'planet_radius',
+    'ring_radius',
+    'wheel_angle_rad'
+]);
 
 class AtlasApp {
     constructor() {
         this.currentMechId = 'four_bar';
+        this.currentMotionFilter = 'all';
         this.params = {};
-        this.angle = 0; // en radianes
+        this.angle = 0;
+        this.oscPhase = 0;
         this.playing = true;
         this.speed = 1.0;
-        
-        // Estado del Canvas CAD
+
         this.canvas = document.getElementById('cadCanvas');
         this.ctx = this.canvas.getContext('2d');
-        this.scale = 1400; // píxeles por metro
+        this.scale = 1300;
         this.panX = 0;
         this.panY = 0;
+        this.displayWidth = 800;
+        this.displayHeight = 600;
         this.isDragging = false;
         this.lastMouseX = 0;
         this.lastMouseY = 0;
-        
-        // Opciones visuales
+
         this.showTrajectory = true;
         this.showVelocities = true;
         this.showLabels = true;
         this.showGrid = true;
-        
-        // Travesía y comparación
+
         this.trajectory = [];
         this.overlayTrajectory = null;
         this.overlayMechName = null;
-        
-        // Inicialización
+        this.lastState = null;
+
+        this.themePref = this.readSavedThemePref();
+        this.systemMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        this.initTheme();
         this.initDOM();
         this.initEvents();
         this.loadMechanism(this.currentMechId);
         this.renderTheoryTab();
         this.renderMatrixTab();
         this.resizeCanvas();
-        
-        // Ciclo de animación a 60 FPS
+
         this.lastTime = performance.now();
         requestAnimationFrame(this.animate.bind(this));
     }
 
+    /* ==================== TEMA: SISTEMA / OSCURO / CLARO ==================== */
+
+    readSavedThemePref() {
+        try {
+            const saved = localStorage.getItem(THEME_STORAGE_KEY);
+            if (saved === 'system' || saved === 'dark' || saved === 'light') {
+                return saved;
+            }
+        } catch (e) {}
+        return 'system';
+    }
+
+    initTheme() {
+        this.applyTheme(this.themePref, false);
+
+        if (this.systemMedia) {
+            const onSystemChange = () => {
+                if (this.themePref === 'system') {
+                    this.applyTheme('system', false);
+                }
+            };
+            if (typeof this.systemMedia.addEventListener === 'function') {
+                this.systemMedia.addEventListener('change', onSystemChange);
+            } else if (typeof this.systemMedia.addListener === 'function') {
+                this.systemMedia.addListener(onSystemChange);
+            }
+        }
+    }
+
+    applyTheme(pref, persist = true) {
+        this.themePref = pref;
+        if (persist) {
+            try {
+                localStorage.setItem(THEME_STORAGE_KEY, pref);
+            } catch (e) {}
+        }
+
+        const isDark = pref === 'dark' || (pref === 'system' && this.systemMedia && this.systemMedia.matches);
+        const resolved = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme-pref', pref);
+        document.documentElement.setAttribute('data-theme', resolved);
+
+        document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+            const active = btn.getAttribute('data-theme-choice') === pref;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
+    isDarkTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    getCanvasPalette() {
+        if (this.isDarkTheme()) {
+            return {
+                bg: '#000000',
+                gridMinor: '#1b1b1b',
+                gridAxis: '#595959',
+                linkPrimary: '#7cb3e8',
+                linkSecondary: '#ffffff',
+                linkTertiary: '#a8a8a8',
+                ground: '#e56b6b',
+                pinFill: '#000000',
+                pinStroke: '#ffffff',
+                tracerFill: '#e56b6b',
+                tracerStroke: '#ffffff',
+                trajectory: '#7cb3e8',
+                overlay: '#e56b6b',
+                velocity: '#66b87a',
+                construction: '#707070',
+                couplerFill: 'rgba(124, 179, 232, 0.10)',
+                couplerStroke: '#7cb3e8',
+                sliderFill: '#1b1b1b',
+                sliderStroke: '#ffffff',
+                wheelFill: 'rgba(255, 255, 255, 0.05)',
+                label: '#ffffff',
+                labelDim: '#b0b0b0',
+                scaleBar: '#ffffff'
+            };
+        }
+
+        return {
+            bg: '#ffffff',
+            gridMinor: '#e6e6e6',
+            gridAxis: '#8a8a8a',
+            linkPrimary: '#003d7a',
+            linkSecondary: '#111111',
+            linkTertiary: '#525252',
+            ground: '#991b1b',
+            pinFill: '#ffffff',
+            pinStroke: '#000000',
+            tracerFill: '#991b1b',
+            tracerStroke: '#000000',
+            trajectory: '#003d7a',
+            overlay: '#991b1b',
+            velocity: '#145a32',
+            construction: '#767676',
+            couplerFill: 'rgba(0, 61, 122, 0.07)',
+            couplerStroke: '#003d7a',
+            sliderFill: '#efefef',
+            sliderStroke: '#000000',
+            wheelFill: 'rgba(0, 0, 0, 0.04)',
+            label: '#000000',
+            labelDim: '#454545',
+            scaleBar: '#000000'
+        };
+    }
+
+    /* ==================== INICIALIZACIÓN DOM Y EVENTOS ==================== */
+
     initDOM() {
-        // Selector de mecanismos
+        const filterSelect = document.getElementById('motionFilter');
+        filterSelect.innerHTML = '';
+        MOTION_FILTERS.forEach((f) => {
+            const opt = document.createElement('option');
+            opt.value = f.id;
+            opt.textContent = f.label;
+            filterSelect.appendChild(opt);
+        });
+        filterSelect.value = this.currentMotionFilter;
+
+        this.populateMechanismSelector();
+    }
+
+    populateMechanismSelector() {
         const select = document.getElementById('mechSelector');
         select.innerHTML = '';
-        
-        // Agrupar por familias
+
+        const filteredEntries = Object.values(MECHANISM_CATALOG).filter((m) => (
+            this.currentMotionFilter === 'all' || m.motion_category === this.currentMotionFilter
+        ));
+
+        const countEl = document.getElementById('motionFilterCount');
+        countEl.textContent = filteredEntries.length === 1
+            ? '1 mecanismo'
+            : `${filteredEntries.length} mecanismos`;
+
         const families = {};
-        for (const [id, data] of Object.entries(MECHANISM_CATALOG)) {
-            if (!families[data.family]) families[data.family] = [];
-            families[data.family].push(data);
-        }
-        
+        filteredEntries.forEach((m) => {
+            if (!families[m.family]) families[m.family] = [];
+            families[m.family].push(m);
+        });
+
         for (const [famName, mechs] of Object.entries(families)) {
             const optgroup = document.createElement('optgroup');
             optgroup.label = famName;
-            mechs.forEach(m => {
+            mechs.forEach((m) => {
                 const opt = document.createElement('option');
                 opt.value = m.id;
-                opt.textContent = `${m.name} (${m.subtitle.split(' ')[0]}...)`;
+                opt.textContent = m.name;
                 optgroup.appendChild(opt);
             });
             select.appendChild(optgroup);
+        }
+
+        const stillPresent = filteredEntries.some((m) => m.id === this.currentMechId);
+        if (!stillPresent && filteredEntries.length > 0) {
+            this.currentMechId = filteredEntries[0].id;
+            this.loadMechanism(this.currentMechId);
         }
         select.value = this.currentMechId;
     }
 
     initEvents() {
-        // Redimensionamiento
         window.addEventListener('resize', () => this.resizeCanvas());
-        
+
+        // Selector de tema Sistema / Oscuro / Claro
+        document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.applyTheme(btn.getAttribute('data-theme-choice'), true);
+            });
+        });
+
+        // Filtro por transformación cinemática
+        document.getElementById('motionFilter').addEventListener('change', (e) => {
+            this.currentMotionFilter = e.target.value;
+            this.populateMechanismSelector();
+        });
+
         // Selector de mecanismo
         document.getElementById('mechSelector').addEventListener('change', (e) => {
             this.loadMechanism(e.target.value);
         });
 
-        // Controles de simulación
-        const btnPlay = document.getElementById('btnPlay');
-        btnPlay.addEventListener('click', () => {
-            this.playing = !this.playing;
-            btnPlay.textContent = this.playing ? '⏸' : '▶';
+        // Restablecer parámetros base
+        document.getElementById('btnResetParams').addEventListener('click', () => {
+            this.loadMechanism(this.currentMechId);
         });
 
-        const scrub = document.getElementById('angleScrubber');
-        scrub.addEventListener('input', (e) => {
+        // Reproducción y control de ángulo
+        const btnPlay = document.getElementById('btnPlay');
+        const togglePlay = () => {
+            this.playing = !this.playing;
+            btnPlay.textContent = this.playing ? 'Pausar' : 'Reanudar';
+        };
+        btnPlay.addEventListener('click', togglePlay);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                const tag = document.activeElement ? document.activeElement.tagName : '';
+                if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+                    const workbenchActive = document.getElementById('tab-workbench').classList.contains('active');
+                    if (workbenchActive) {
+                        e.preventDefault();
+                        togglePlay();
+                    }
+                }
+            }
+        });
+
+        document.getElementById('angleScrubber').addEventListener('input', (e) => {
             this.angle = (parseFloat(e.target.value) * Math.PI) / 180;
             this.updateAngleDisplay();
         });
@@ -105,20 +335,21 @@ class AtlasApp {
             this.updateAngleDisplay();
         });
 
-        // Botones de vista / herramientas CAD
-        document.getElementById('btnToggleTrajectory').addEventListener('click', (e) => {
-            this.showTrajectory = !this.showTrajectory;
-            e.currentTarget.classList.toggle('active', this.showTrajectory);
+        // Opciones del plano CAD
+        document.getElementById('chkTrajectory').addEventListener('change', (e) => {
+            this.showTrajectory = e.target.checked;
         });
 
-        document.getElementById('btnToggleVelocities').addEventListener('click', (e) => {
-            this.showVelocities = !this.showVelocities;
-            e.currentTarget.classList.toggle('active', this.showVelocities);
+        document.getElementById('chkVelocities').addEventListener('change', (e) => {
+            this.showVelocities = e.target.checked;
         });
 
-        document.getElementById('btnToggleLabels').addEventListener('click', (e) => {
-            this.showLabels = !this.showLabels;
-            e.currentTarget.classList.toggle('active', this.showLabels);
+        document.getElementById('chkLabels').addEventListener('change', (e) => {
+            this.showLabels = e.target.checked;
+        });
+
+        document.getElementById('chkGrid').addEventListener('change', (e) => {
+            this.showGrid = e.target.checked;
         });
 
         document.getElementById('btnResetView').addEventListener('click', () => {
@@ -127,57 +358,46 @@ class AtlasApp {
             this.autoScale();
         });
 
-        // Comparación / Snapshot
+        // Curva testigo (overlay)
         document.getElementById('btnSnapshotOverlay').addEventListener('click', () => {
+            const btn = document.getElementById('btnSnapshotOverlay');
+            const status = document.getElementById('overlayStatus');
             if (this.overlayTrajectory) {
                 this.overlayTrajectory = null;
                 this.overlayMechName = null;
-                document.getElementById('btnSnapshotOverlay').classList.remove('active-overlay');
-                document.getElementById('btnSnapshotOverlay').textContent = '📸 Fijar Curva Testigo';
+                btn.classList.remove('is-active');
+                btn.textContent = 'Fijar curva testigo';
+                status.textContent = '';
             } else {
                 this.overlayTrajectory = [...this.trajectory];
                 this.overlayMechName = MECHANISM_CATALOG[this.currentMechId].name;
-                document.getElementById('btnSnapshotOverlay').classList.add('active-overlay');
-                document.getElementById('btnSnapshotOverlay').textContent = '❌ Borrar Testigo';
+                btn.classList.add('is-active');
+                btn.textContent = 'Quitar curva testigo';
+                status.textContent = `Testigo activo: ${this.overlayMechName}`;
             }
         });
 
-        // Exportación de datos
+        // Exportación
         document.getElementById('btnExportCSV').addEventListener('click', () => this.exportCSV());
         document.getElementById('btnExportSVG').addEventListener('click', () => this.exportSVG());
 
         // Navegación por pestañas
-        document.querySelectorAll('.nav-btn').forEach(btn => {
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-                
+                document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach((tc) => tc.classList.remove('active'));
+
                 btn.classList.add('active');
                 const tabId = btn.getAttribute('data-tab');
                 document.getElementById(tabId).classList.add('active');
-                
+
                 if (tabId === 'tab-workbench') {
                     this.resizeCanvas();
-                } else if (window.renderMathInElement) {
-                    window.renderMathInElement(document.getElementById(tabId), {
-                        delimiters: [
-                            { left: "$$", right: "$$", display: true },
-                            { left: "$", right: "$", display: false }
-                        ]
-                    });
                 }
             });
         });
 
-        // Alternador de tema Claro / Oscuro
-        document.getElementById('btnToggleTheme').addEventListener('click', () => {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', newTheme);
-            document.getElementById('btnToggleTheme').textContent = newTheme === 'dark' ? '☀️ Claro' : '🌙 Oscuro';
-        });
-
-        // Eventos del Mouse en Canvas (Pan & Zoom)
+        // Pan y Zoom en Canvas
         this.canvas.addEventListener('mousedown', (e) => {
             this.isDragging = true;
             this.lastMouseX = e.clientX;
@@ -186,10 +406,8 @@ class AtlasApp {
 
         window.addEventListener('mousemove', (e) => {
             if (!this.isDragging) return;
-            const dx = e.clientX - this.lastMouseX;
-            const dy = e.clientY - this.lastMouseY;
-            this.panX += dx;
-            this.panY += dy;
+            this.panX += e.clientX - this.lastMouseX;
+            this.panY += e.clientY - this.lastMouseY;
             this.lastMouseX = e.clientX;
             this.lastMouseY = e.clientY;
         });
@@ -201,18 +419,17 @@ class AtlasApp {
         this.canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
             const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-            this.scale *= zoomFactor;
-            this.scale = Math.max(200, Math.min(10000, this.scale));
-        });
+            this.scale = Math.max(200, Math.min(10000, this.scale * zoomFactor));
+        }, { passive: false });
     }
 
     resizeCanvas() {
         const parent = this.canvas.parentElement;
+        if (!parent || parent.clientWidth === 0 || parent.clientHeight === 0) return;
         const dpr = window.devicePixelRatio || 1;
-        this.canvas.width = parent.clientWidth * dpr;
-        this.canvas.height = parent.clientHeight * dpr;
-        this.ctx.resetTransform();
-        this.ctx.scale(dpr, dpr);
+        this.canvas.width = Math.floor(parent.clientWidth * dpr);
+        this.canvas.height = Math.floor(parent.clientHeight * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         this.displayWidth = parent.clientWidth;
         this.displayHeight = parent.clientHeight;
         if (this.panX === 0 && this.panY === 0) {
@@ -221,43 +438,56 @@ class AtlasApp {
     }
 
     autoScale() {
-        const meta = MECHANISM_CATALOG[this.currentMechId];
         this.panX = 0;
         this.panY = 0;
-        if (this.currentMechId === 'slider_crank') this.scale = 1200;
-        else if (this.currentMechId === 'four_bar') this.scale = 1300;
-        else if (this.currentMechId === 'scotch_yoke') this.scale = 2200;
-        else if (this.currentMechId === 'geneva') this.scale = 1800;
-        else if (this.currentMechId === 'gears') this.scale = 2000;
-        else if (this.currentMechId === 'planetary') this.scale = 2400;
-        else if (this.currentMechId === 'peaucellier') this.scale = 900;
-        else if (this.currentMechId === 'chebyshev') this.scale = 1400;
-        else if (this.currentMechId === 'pantograph') this.scale = 550;
-        else if (this.currentMechId === 'cam_follower') this.scale = 1400;
-        else if (this.currentMechId === 'ratchet') this.scale = 1500;
+        const baseScale = {
+            slider_crank: 1150,
+            four_bar: 1250,
+            scotch_yoke: 2100,
+            geneva: 1750,
+            gears: 1900,
+            planetary: 2300,
+            peaucellier: 860,
+            chebyshev: 1300,
+            pantograph: 520,
+            cam_follower: 1350,
+            ratchet: 1450
+        }[this.currentMechId] || 1200;
+
+        const minDim = Math.min(this.displayWidth || 800, this.displayHeight || 600);
+        const factor = Math.max(0.55, Math.min(1.15, minDim / 640));
+        this.scale = baseScale * factor;
     }
 
     loadMechanism(mechId) {
+        if (!MECHANISM_CATALOG[mechId]) return;
         this.currentMechId = mechId;
         const data = MECHANISM_CATALOG[mechId];
-        
-        // Copiar valores de parámetros por defecto
+
         this.params = {};
         for (const [key, p] of Object.entries(data.params)) {
             this.params[key] = p.val;
         }
 
-        // Construir sliders de parámetros en el panel lateral
+        const select = document.getElementById('mechSelector');
+        if (select && select.value !== mechId) {
+            if (!Array.from(select.options).some((o) => o.value === mechId)) {
+                this.currentMotionFilter = 'all';
+                document.getElementById('motionFilter').value = 'all';
+                this.populateMechanismSelector();
+            }
+            select.value = mechId;
+        }
+
+        document.getElementById('mechMetaFamily').textContent = data.family;
+        document.getElementById('mechMetaDof').textContent = `${data.dof} GDL`;
+        document.getElementById('mechMetaMotion').textContent = `${data.input_label} → ${data.output_label}`;
+
         this.renderParamsUI();
-        
-        // Actualizar badges
-        document.getElementById('mechBadgeFamily').textContent = data.family;
-        document.getElementById('mechBadgeDof').textContent = `${data.dof} GDL`;
-        
-        // Reset de trayectoria y auto escala
         this.recomputeTrajectory();
         this.autoScale();
         this.angle = 0;
+        this.oscPhase = 0;
         this.updateAngleDisplay();
     }
 
@@ -272,7 +502,19 @@ class AtlasApp {
 
             const header = document.createElement('div');
             header.className = 'param-header';
-            header.innerHTML = `<span>${p.label}</span><span class="param-val" id="val_${key}">${this.params[key]} ${p.unit}</span>`;
+
+            const nameSpan = document.createElement('label');
+            nameSpan.className = 'param-name';
+            nameSpan.setAttribute('for', `num_${key}`);
+            nameSpan.textContent = p.label;
+
+            const valSpan = document.createElement('span');
+            valSpan.className = 'param-val';
+            valSpan.id = `val_${key}`;
+            valSpan.textContent = `${this.params[key]} ${p.unit}`;
+
+            header.appendChild(nameSpan);
+            header.appendChild(valSpan);
 
             const inputs = document.createElement('div');
             inputs.className = 'param-inputs';
@@ -284,9 +526,11 @@ class AtlasApp {
             slider.max = p.max;
             slider.step = p.step;
             slider.value = this.params[key];
+            slider.setAttribute('aria-label', p.label);
 
             const num = document.createElement('input');
             num.type = 'number';
+            num.id = `num_${key}`;
             num.className = 'param-number';
             num.min = p.min;
             num.max = p.max;
@@ -295,11 +539,11 @@ class AtlasApp {
 
             const updateVal = (newVal) => {
                 const parsed = parseFloat(newVal);
-                if (!isNaN(parsed)) {
+                if (!Number.isNaN(parsed)) {
                     this.params[key] = parsed;
                     slider.value = parsed;
                     num.value = parsed;
-                    document.getElementById(`val_${key}`).textContent = `${parsed} ${p.unit}`;
+                    valSpan.textContent = `${parsed} ${p.unit}`;
                     this.recomputeTrajectory();
                 }
             };
@@ -319,113 +563,192 @@ class AtlasApp {
         try {
             this.trajectory = KinematicsEngine.generateTrajectory(this.currentMechId, this.params, 180);
         } catch (e) {
-            console.warn("Falla en cálculo de trayectoria:", e);
             this.trajectory = [];
         }
     }
 
     updateAngleDisplay() {
-        const deg = Math.round((this.angle * 180 / Math.PI) % 360);
-        const positiveDeg = deg < 0 ? deg + 360 : deg;
-        document.getElementById('angleReadout').textContent = `${positiveDeg}°`;
-        document.getElementById('angleScrubber').value = positiveDeg;
+        const deg = Math.round(((this.angle * 180 / Math.PI) % 360 + 360) % 360);
+        const radNorm = ((this.angle % KinematicsEngine.TWO_PI) + KinematicsEngine.TWO_PI) % KinematicsEngine.TWO_PI;
+        document.getElementById('angleReadout').textContent = `${deg}° (${radNorm.toFixed(2)} rad)`;
+        document.getElementById('angleScrubber').value = deg;
     }
 
     animate(timestamp) {
-        const dt = (timestamp - this.lastTime) / 1000;
+        const dt = Math.min(0.1, (timestamp - this.lastTime) / 1000);
         this.lastTime = timestamp;
 
         if (this.playing) {
-            // Velocidad base: 1 revolución cada 4 segundos * multiplicador
             const angularVel = (Math.PI / 2) * this.speed;
-            this.angle = (this.angle + angularVel * dt) % KinematicsEngine.TWO_PI;
+            if (this.currentMechId === 'peaucellier') {
+                // Oscilación dentro de la carrera válida del inversor
+                this.oscPhase = (this.oscPhase + angularVel * dt) % KinematicsEngine.TWO_PI;
+                this.angle = 1.25 * Math.sin(this.oscPhase);
+            } else {
+                this.angle = (this.angle + angularVel * dt) % KinematicsEngine.TWO_PI;
+            }
             this.updateAngleDisplay();
         }
 
-        this.renderCanvas();
+        if (document.getElementById('tab-workbench').classList.contains('active')) {
+            this.renderCanvas();
+        }
+
         requestAnimationFrame(this.animate.bind(this));
     }
+
+    /* ==================== RENDERIZADOR DE LÁMINA 2D ==================== */
 
     renderCanvas() {
         const ctx = this.ctx;
         const w = this.displayWidth;
         const h = this.displayHeight;
+        if (!w || !h) return;
 
-        ctx.clearRect(0, 0, w, h);
+        const pal = this.getCanvasPalette();
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, w, h);
 
         const cx = w / 2 + this.panX;
         const cy = h / 2 + this.panY;
 
-        // 1. Cuadrícula milimétrica CAD
         if (this.showGrid) {
-            this.drawGrid(cx, cy, w, h);
+            this.drawGrid(cx, cy, w, h, pal);
         }
 
-        // 2. Trazo de Curva Testigo Superpuesta (Overlay / Compare)
         if (this.overlayTrajectory && this.overlayTrajectory.length > 0) {
-            this.drawTrajectoryCurve(this.overlayTrajectory, cx, cy, true);
+            this.drawTrajectoryCurve(this.overlayTrajectory, cx, cy, pal, true);
         }
 
-        // 3. Trazo de Trayectoria Activa (Coupler Curve)
         if (this.showTrajectory && this.trajectory.length > 0) {
-            this.drawTrajectoryCurve(this.trajectory, cx, cy, false);
+            this.drawTrajectoryCurve(this.trajectory, cx, cy, pal, false);
         }
 
-        // 4. Cinemática del Estado Actual
         let currentState = null;
         try {
             currentState = KinematicsEngine.solve(this.currentMechId, this.params, this.angle);
+            this.lastState = currentState;
             this.renderMetrics(currentState.metrics);
         } catch (err) {
+            this.lastState = null;
             this.renderErrorState(err.message);
+            this.drawScaleBar(w, h, pal);
             return;
         }
 
-        // 5. Dibujo técnico específico del mecanismo
-        this.drawMechanism(currentState, cx, cy);
+        this.drawMechanism(currentState, cx, cy, pal);
+        this.drawScaleBar(w, h, pal);
+        this.drawCanvasLegend(pal);
     }
 
-    drawGrid(cx, cy, w, h) {
+    drawGrid(cx, cy, w, h, pal) {
         const ctx = this.ctx;
-        const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
-        
         ctx.save();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = isDark ? '#1a2232' : '#e2e8f0';
 
-        const gridSize = 0.05 * this.scale; // Cuadrícula de 50 mm
-        if (gridSize > 15) {
-            const startX = cx % gridSize;
+        const gridStepMeters = 0.05; // 50 mm
+        const gridSize = gridStepMeters * this.scale;
+        if (gridSize >= 14) {
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = pal.gridMinor;
+
+            const startX = ((cx % gridSize) + gridSize) % gridSize;
             for (let x = startX; x < w; x += gridSize) {
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, h);
+                ctx.moveTo(Math.round(x) + 0.5, 0);
+                ctx.lineTo(Math.round(x) + 0.5, h);
                 ctx.stroke();
             }
 
-            const startY = cy % gridSize;
+            const startY = ((cy % gridSize) + gridSize) % gridSize;
             for (let y = startY; y < h; y += gridSize) {
                 ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(w, y);
+                ctx.moveTo(0, Math.round(y) + 0.5);
+                ctx.lineTo(w, Math.round(y) + 0.5);
                 ctx.stroke();
             }
         }
 
-        // Ejes coordenados principales
-        ctx.strokeStyle = isDark ? '#2e3d55' : '#cbd5e1';
-        ctx.lineWidth = 1.5;
+        // Ejes principales X e Y
+        ctx.strokeStyle = pal.gridAxis;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(0, cy);
-        ctx.lineTo(w, cy);
-        ctx.moveTo(cx, 0);
-        ctx.lineTo(cx, h);
+        ctx.moveTo(0, Math.round(cy) + 0.5);
+        ctx.lineTo(w, Math.round(cy) + 0.5);
+        ctx.moveTo(Math.round(cx) + 0.5, 0);
+        ctx.lineTo(Math.round(cx) + 0.5, h);
         ctx.stroke();
+
+        ctx.fillStyle = pal.labelDim;
+        ctx.font = '12px "Courier New", monospace';
+        ctx.fillText('+X', w - 24, Math.max(16, Math.min(h - 10, cy - 6)));
+        ctx.fillText('+Y', Math.max(8, Math.min(w - 28, cx + 6)), 16);
 
         ctx.restore();
     }
 
-    drawTrajectoryCurve(pathData, cx, cy, isOverlay = false) {
+    drawScaleBar(w, h, pal) {
+        const ctx = this.ctx;
+        const candidatesMm = [10, 20, 50, 100, 200, 500];
+        let chosenMm = 50;
+        for (const mm of candidatesMm) {
+            const px = (mm / 1000) * this.scale;
+            if (px >= 55 && px <= 160) {
+                chosenMm = mm;
+                break;
+            }
+        }
+        const barPx = (chosenMm / 1000) * this.scale;
+        const x0 = 18;
+        const y0 = h - 18;
+
+        ctx.save();
+        ctx.strokeStyle = pal.scaleBar;
+        ctx.fillStyle = pal.scaleBar;
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 - 5);
+        ctx.lineTo(x0, y0);
+        ctx.lineTo(x0 + barPx, y0);
+        ctx.lineTo(x0 + barPx, y0 - 5);
+        ctx.stroke();
+
+        ctx.font = '12px "Courier New", monospace';
+        ctx.fillText(`${chosenMm} mm`, x0, y0 - 9);
+        ctx.restore();
+    }
+
+    drawCanvasLegend(pal) {
+        if (!this.overlayTrajectory || !this.overlayMechName) return;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.font = '12px Helvetica, Arial, sans-serif';
+        const x = 16;
+        const y = 22;
+
+        ctx.strokeStyle = pal.trajectory;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 22, y);
+        ctx.stroke();
+        ctx.fillStyle = pal.label;
+        ctx.fillText(`Activa: ${MECHANISM_CATALOG[this.currentMechId].name}`, x + 28, y + 4);
+
+        ctx.strokeStyle = pal.overlay;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 18);
+        ctx.lineTo(x + 22, y + 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = pal.overlay;
+        ctx.fillText(`Testigo: ${this.overlayMechName}`, x + 28, y + 22);
+        ctx.restore();
+    }
+
+    drawTrajectoryCurve(pathData, cx, cy, pal, isOverlay = false) {
         const ctx = this.ctx;
         if (!pathData || pathData.length < 2) return;
 
@@ -435,8 +758,7 @@ class AtlasApp {
 
         for (let i = 0; i < pathData.length; i++) {
             const st = pathData[i];
-            // Buscar el punto trazador relevante
-            let pt = st.points.P || st.points.B || st.points.Cout || st.points.ContactPoint || st.points.YokeCenter;
+            const pt = st.points.P || st.points.B || st.points.Cout || st.points.ContactPoint || st.points.YokeCenter;
             if (!pt) continue;
 
             const px = cx + pt[0] * this.scale;
@@ -451,19 +773,18 @@ class AtlasApp {
         }
 
         if (isOverlay) {
-            ctx.strokeStyle = 'rgba(249, 115, 22, 0.75)';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([6, 6]);
-            ctx.stroke();
+            ctx.strokeStyle = pal.overlay;
+            ctx.lineWidth = 1.75;
+            ctx.setLineDash([6, 5]);
         } else {
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
+            ctx.strokeStyle = pal.trajectory;
+            ctx.lineWidth = 1.75;
         }
+        ctx.stroke();
         ctx.restore();
     }
 
-    drawMechanism(state, cx, cy) {
+    drawMechanism(state, cx, cy, pal) {
         const pts = state.points;
         const toScreen = (p) => [cx + p[0] * this.scale, cy - p[1] * this.scale];
 
@@ -473,27 +794,17 @@ class AtlasApp {
                 const sA = toScreen(pts.A);
                 const sB = toScreen(pts.B);
 
-                // Bancada en O
-                this.drawGroundPivot(sO[0], sO[1], 'O');
+                this.drawGroundPivot(sO[0], sO[1], 'O', pal);
+                this.drawSliderGuide(sB[0], sB[1], pal);
+                this.drawLink(sO, sA, pal.linkPrimary, 4.5);
+                this.drawLink(sA, sB, pal.linkSecondary, 3.5);
+                this.drawSliderBlock(sB[0], sB[1], pal);
+                this.drawJoint(sA[0], sA[1], 'A', pal);
+                this.drawJoint(sB[0], sB[1], 'B', pal);
 
-                // Guía horizontal de la corredera
-                this.drawSliderGuide(sB[0], sB[1]);
-
-                // Eslabones
-                this.drawLink(sO, sA, '#38bdf8', 6);
-                this.drawLink(sA, sB, '#94a3b8', 5);
-
-                // Corredera (Bloque de pistón)
-                this.drawSliderBlock(sB[0], sB[1]);
-
-                // Articulaciones
-                this.drawJoint(sA[0], sA[1], 'A');
-                this.drawJoint(sB[0], sB[1], 'B');
-
-                // Vector de velocidad en B
-                if (this.showVelocities && state.vectors.vB) {
+                if (this.showVelocities && state.vectors && state.vectors.vB) {
                     const vx = state.vectors.vB[0] * this.scale * 0.4;
-                    this.drawVelocityVector(sB[0], sB[1], sB[0] + vx, sB[1], 'v_B');
+                    this.drawVelocityVector(sB[0], sB[1], sB[0] + vx, sB[1], 'v_B', pal);
                 }
                 break;
             }
@@ -505,26 +816,28 @@ class AtlasApp {
                 const sO4 = toScreen(pts.O4);
                 const sP = toScreen(pts.P);
 
-                // Bancadas fijas
-                this.drawGroundPivot(sO2[0], sO2[1], 'O2');
-                this.drawGroundPivot(sO4[0], sO4[1], 'O4');
-                this.drawConstructionLine(sO2, sO4);
-
-                // Triángulo del acoplador hacia el punto P
+                this.drawConstructionLine(sO2, sO4, pal);
                 if (this.params.cp_length > 0) {
-                    this.drawCouplerTriangle(sA, sB, sP);
+                    this.drawCouplerTriangle(sA, sB, sP, pal);
                 }
 
-                // Eslabones principales
-                this.drawLink(sO2, sA, '#38bdf8', 6); // Manivela
-                this.drawLink(sA, sB, '#94a3b8', 5);   // Acoplador
-                this.drawLink(sO4, sB, '#f59e0b', 6);  // Balancín
+                this.drawLink(sO2, sA, pal.linkPrimary, 4.5);
+                this.drawLink(sA, sB, pal.linkSecondary, 3.5);
+                this.drawLink(sO4, sB, pal.linkTertiary, 4.0);
 
-                // Articulaciones
-                this.drawJoint(sA[0], sA[1], 'A');
-                this.drawJoint(sB[0], sB[1], 'B');
+                this.drawGroundPivot(sO2[0], sO2[1], 'O2', pal);
+                this.drawGroundPivot(sO4[0], sO4[1], 'O4', pal);
+                this.drawJoint(sA[0], sA[1], 'A', pal);
+                this.drawJoint(sB[0], sB[1], 'B', pal);
+
                 if (this.params.cp_length > 0) {
-                    this.drawTracerPoint(sP[0], sP[1], 'P');
+                    this.drawTracerPoint(sP[0], sP[1], 'P', pal);
+                }
+
+                if (this.showVelocities && state.vectors && state.vectors.vA) {
+                    const vx = state.vectors.vA[0] * this.scale * 0.4;
+                    const vy = -state.vectors.vA[1] * this.scale * 0.4;
+                    this.drawVelocityVector(sA[0], sA[1], sA[0] + vx, sA[1] + vy, 'v_A', pal);
                 }
                 break;
             }
@@ -536,16 +849,14 @@ class AtlasApp {
                 const sBottom = toScreen(pts.YokeBottom);
                 const sCenter = toScreen(pts.YokeCenter);
 
-                this.drawGroundPivot(sO[0], sO[1], 'O');
-                this.drawLink(sO, sA, '#38bdf8', 5);
+                this.drawYokeFrame(sTop, sBottom, sCenter, pal);
+                this.drawLink(sO, sA, pal.linkPrimary, 4);
+                this.drawGroundPivot(sO[0], sO[1], 'O', pal);
+                this.drawJoint(sA[0], sA[1], 'Perno', pal);
 
-                // Ranura y Marco del Yugo
-                this.drawYokeFrame(sTop, sBottom, sCenter);
-                this.drawJoint(sA[0], sA[1], 'Perno');
-
-                if (this.showVelocities && state.vectors.vYoke) {
+                if (this.showVelocities && state.vectors && state.vectors.vYoke) {
                     const vx = state.vectors.vYoke[0] * this.scale * 0.4;
-                    this.drawVelocityVector(sCenter[0], sCenter[1], sCenter[0] + vx, sCenter[1], 'v_yugo');
+                    this.drawVelocityVector(sCenter[0], sCenter[1], sCenter[0] + vx, sCenter[1], 'v', pal);
                 }
                 break;
             }
@@ -555,54 +866,45 @@ class AtlasApp {
                 const sO3 = toScreen(pts.O3);
                 const sPin = toScreen(pts.Pin);
 
-                this.drawGroundPivot(sO2[0], sO2[1], 'Eje Conductor');
-                this.drawGroundPivot(sO3[0], sO3[1], 'Eje Conducido');
-
-                // Rueda conducida (Cruz de Malta con ranuras)
-                this.drawGenevaWheel(sO3[0], sO3[1], state.metrics.wheel_radius * this.scale, this.params.n_slots, parseFloat(state.metrics.driven_angle_deg) * Math.PI / 180);
-
-                // Manivela conductora con disco de bloqueo
-                this.drawGenevaDriver(sO2[0], sO2[1], sPin, state.metrics.crank_radius * this.scale);
+                this.drawGenevaWheel(
+                    sO3[0], sO3[1],
+                    state.metrics.wheel_radius * this.scale,
+                    this.params.n_slots,
+                    state.metrics.driven_angle_deg * Math.PI / 180,
+                    pal
+                );
+                this.drawGenevaDriver(sO2[0], sO2[1], sPin, state.metrics.crank_radius * this.scale, pal);
+                this.drawGroundPivot(sO2[0], sO2[1], 'Conductor', pal);
+                this.drawGroundPivot(sO3[0], sO3[1], 'Cruz', pal);
                 break;
             }
 
             case 'gears': {
                 const sO1 = toScreen(pts.O1);
                 const sO2 = toScreen(pts.O2);
-
-                this.drawGroundPivot(sO1[0], sO1[1], 'O1');
-                this.drawGroundPivot(sO2[0], sO2[1], 'O2');
-
                 const r1 = state.metrics.pitch_r1 * this.scale;
                 const r2 = state.metrics.pitch_r2 * this.scale;
 
-                this.drawGear(sO1[0], sO1[1], r1, this.params.n1, this.angle, '#38bdf8');
-                this.drawGear(sO2[0], sO2[1], r2, this.params.n2, parseFloat(state.metrics.driven_angle_deg) * Math.PI / 180, '#f59e0b');
+                this.drawGear(sO1[0], sO1[1], r1, this.params.n1, this.angle, pal.linkPrimary, pal);
+                this.drawGear(sO2[0], sO2[1], r2, this.params.n2, state.metrics.driven_angle_deg * Math.PI / 180, pal.linkSecondary, pal);
+                this.drawGroundPivot(sO1[0], sO1[1], 'O1', pal);
+                this.drawGroundPivot(sO2[0], sO2[1], 'O2', pal);
                 break;
             }
 
             case 'planetary': {
                 const sCenter = toScreen(pts.Center);
                 const sCarrier = toScreen(pts.CarrierPin);
-
-                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje Central');
-
                 const rSun = state.metrics.sun_radius * this.scale;
                 const rPlanet = state.metrics.planet_radius * this.scale;
                 const rRing = state.metrics.ring_radius * this.scale;
 
-                // Corona exterior
-                this.drawRingGear(sCenter[0], sCenter[1], rRing, this.params.n_ring);
-
-                // Portasatélites (Brazo portador)
-                this.drawLink(sCenter, sCarrier, '#64748b', 8);
-
-                // Sol central
-                this.drawGear(sCenter[0], sCenter[1], rSun, this.params.n_sun, this.angle, '#38bdf8');
-
-                // Satélite giratorio
-                this.drawGear(sCarrier[0], sCarrier[1], rPlanet, this.params.n_planet, parseFloat(state.metrics.planet_spin_deg) * Math.PI / 180, '#f59e0b');
-                this.drawJoint(sCarrier[0], sCarrier[1], 'Satélite');
+                this.drawRingGear(sCenter[0], sCenter[1], rRing, pal);
+                this.drawLink(sCenter, sCarrier, pal.linkTertiary, 5);
+                this.drawGear(sCenter[0], sCenter[1], rSun, this.params.n_sun, this.angle, pal.linkPrimary, pal);
+                this.drawGear(sCarrier[0], sCarrier[1], rPlanet, this.params.n_planet, state.metrics.planet_spin_deg * Math.PI / 180, pal.linkSecondary, pal);
+                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje central', pal);
+                this.drawJoint(sCarrier[0], sCarrier[1], 'Satélite', pal);
                 break;
             }
 
@@ -614,26 +916,21 @@ class AtlasApp {
                 const sC = toScreen(pts.C);
                 const sP = toScreen(pts.P);
 
-                this.drawGroundPivot(sO[0], sO[1], 'O (Polo)');
-                this.drawGroundPivot(sOprime[0], sOprime[1], "O'");
+                this.drawConstructionLine(sO, sOprime, pal);
+                this.drawLink(sOprime, sA, pal.linkTertiary, 3.5);
+                this.drawLink(sO, sB, pal.linkPrimary, 3.5);
+                this.drawLink(sO, sC, pal.linkPrimary, 3.5);
+                this.drawLink(sA, sB, pal.linkSecondary, 3.5);
+                this.drawLink(sB, sP, pal.linkSecondary, 3.5);
+                this.drawLink(sP, sC, pal.linkSecondary, 3.5);
+                this.drawLink(sC, sA, pal.linkSecondary, 3.5);
 
-                // Manivela circular auxiliar O'A
-                this.drawLink(sOprime, sA, '#64748b', 4);
-
-                // Brazos largos OB y OC
-                this.drawLink(sO, sB, '#38bdf8', 4);
-                this.drawLink(sO, sC, '#38bdf8', 4);
-
-                // Rombo articulado AB, BC, CP, PA
-                this.drawLink(sA, sB, '#f59e0b', 5);
-                this.drawLink(sB, sP, '#f59e0b', 5);
-                this.drawLink(sP, sC, '#f59e0b', 5);
-                this.drawLink(sC, sA, '#f59e0b', 5);
-
-                this.drawJoint(sA[0], sA[1], 'A');
-                this.drawJoint(sB[0], sB[1], 'B');
-                this.drawJoint(sC[0], sC[1], 'C');
-                this.drawTracerPoint(sP[0], sP[1], 'P (Recta)');
+                this.drawGroundPivot(sO[0], sO[1], 'O', pal);
+                this.drawGroundPivot(sOprime[0], sOprime[1], "O'", pal);
+                this.drawJoint(sA[0], sA[1], 'A', pal);
+                this.drawJoint(sB[0], sB[1], 'B', pal);
+                this.drawJoint(sC[0], sC[1], 'C', pal);
+                this.drawTracerPoint(sP[0], sP[1], 'P', pal);
                 break;
             }
 
@@ -644,18 +941,16 @@ class AtlasApp {
                 const sB = toScreen(pts.B);
                 const sP = toScreen(pts.P);
 
-                this.drawGroundPivot(sO2[0], sO2[1], 'O2');
-                this.drawGroundPivot(sO4[0], sO4[1], 'O4');
-                this.drawConstructionLine(sO2, sO4);
+                this.drawConstructionLine(sO2, sO4, pal);
+                this.drawLink(sO2, sA, pal.linkPrimary, 4);
+                this.drawLink(sA, sB, pal.linkSecondary, 4);
+                this.drawLink(sO4, sB, pal.linkTertiary, 4);
 
-                // Eslabones cruzados
-                this.drawLink(sO2, sA, '#38bdf8', 5);
-                this.drawLink(sA, sB, '#94a3b8', 6);
-                this.drawLink(sO4, sB, '#38bdf8', 5);
-
-                this.drawJoint(sA[0], sA[1], 'A');
-                this.drawJoint(sB[0], sB[1], 'B');
-                this.drawTracerPoint(sP[0], sP[1], 'P');
+                this.drawGroundPivot(sO2[0], sO2[1], 'O2', pal);
+                this.drawGroundPivot(sO4[0], sO4[1], 'O4', pal);
+                this.drawJoint(sA[0], sA[1], 'A', pal);
+                this.drawJoint(sB[0], sB[1], 'B', pal);
+                this.drawTracerPoint(sP[0], sP[1], 'P', pal);
                 break;
             }
 
@@ -667,16 +962,14 @@ class AtlasApp {
                 const sB = toScreen(pts.B);
                 const sC = toScreen(pts.C);
 
-                this.drawGroundPivot(sO[0], sO[1], 'O (Polo Fijo)');
+                this.drawLink(sO, sCout, pal.linkPrimary, 3.5);
+                this.drawLink(sO, sDin, pal.linkSecondary, 3.5);
+                this.drawLink(sB, sC, pal.linkTertiary, 3.5);
+                this.drawLink(sA, sC, pal.linkTertiary, 3.5);
 
-                // Paralelogramo
-                this.drawLink(sO, sCout, '#38bdf8', 4);
-                this.drawLink(sO, sDin, '#94a3b8', 4);
-                this.drawLink(sB, sC, '#f59e0b', 4);
-                this.drawLink(sA, sC, '#f59e0b', 4);
-
-                this.drawJoint(sDin[0], sDin[1], 'Entrada');
-                this.drawTracerPoint(sCout[0], sCout[1], 'Salida');
+                this.drawGroundPivot(sO[0], sO[1], 'O', pal);
+                this.drawJoint(sDin[0], sDin[1], 'Entrada', pal);
+                this.drawTracerPoint(sCout[0], sCout[1], 'Salida', pal);
                 break;
             }
 
@@ -684,13 +977,9 @@ class AtlasApp {
                 const sCam = toScreen(pts.CamCenter);
                 const sRoller = toScreen(pts.RollerCenter);
 
-                this.drawGroundPivot(sCam[0], sCam[1], 'Árbol');
-
-                // Perfil de la leva girando
-                this.drawCamProfile(sCam[0], sCam[1], this.params.base_radius * this.scale, this.params.lift * this.scale, this.angle);
-
-                // Seguidor de rodillo y vástago
-                this.drawRollerFollower(sRoller[0], sRoller[1], this.params.roller_radius * this.scale);
+                this.drawCamProfile(sCam[0], sCam[1], this.params.base_radius * this.scale, this.params.lift * this.scale, this.angle, pal);
+                this.drawRollerFollower(sRoller[0], sRoller[1], this.params.roller_radius * this.scale, pal);
+                this.drawGroundPivot(sCam[0], sCam[1], 'Árbol', pal);
                 break;
             }
 
@@ -698,23 +987,19 @@ class AtlasApp {
                 const sCenter = toScreen(pts.WheelCenter);
                 const sLeverEnd = toScreen(pts.LeverEnd);
                 const sPawl = toScreen(pts.PawlPin);
+                const wheelAngle = state.metrics.wheel_angle_rad || 0;
 
-                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje Central');
-
-                // Rueda de dientes de sierra
-                this.drawRatchetWheel(sCenter[0], sCenter[1], this.params.radius * this.scale, this.params.teeth);
-
-                // Palanca motriz y uñeta
-                this.drawLink(sCenter, sLeverEnd, '#38bdf8', 6);
-                this.drawLink(sLeverEnd, sPawl, '#f59e0b', 4);
-                this.drawJoint(sLeverEnd[0], sLeverEnd[1], 'Palanca');
+                this.drawRatchetWheel(sCenter[0], sCenter[1], this.params.radius * this.scale, this.params.teeth, wheelAngle, pal);
+                this.drawLink(sCenter, sLeverEnd, pal.linkPrimary, 4);
+                this.drawLink(sLeverEnd, sPawl, pal.linkSecondary, 3.5);
+                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje', pal);
+                this.drawJoint(sLeverEnd[0], sLeverEnd[1], 'Palanca', pal);
                 break;
             }
         }
     }
 
-    // Primitivas gráficas CAD
-    drawLink(p1, p2, color = '#cbd5e1', width = 6) {
+    drawLink(p1, p2, color, width = 4) {
         const ctx = this.ctx;
         ctx.save();
         ctx.lineCap = 'round';
@@ -724,100 +1009,95 @@ class AtlasApp {
         ctx.moveTo(p1[0], p1[1]);
         ctx.lineTo(p2[0], p2[1]);
         ctx.stroke();
-
-        // Núcleo interno más fino
-        ctx.lineWidth = Math.max(1, width - 3);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-        ctx.stroke();
         ctx.restore();
     }
 
-    drawJoint(x, y, label) {
+    drawJoint(x, y, label, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.fillStyle = '#1e293b';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 6, 0, KinematicsEngine.TWO_PI);
-        ctx.fill();
-        ctx.stroke();
-
-        if (this.showLabels && label) {
-            ctx.fillStyle = '#e2e8f0';
-            ctx.font = '11px JetBrains Mono, monospace';
-            ctx.fillText(label, x + 10, y - 8);
-        }
-        ctx.restore();
-    }
-
-    drawTracerPoint(x, y, label) {
-        const ctx = this.ctx;
-        ctx.save();
-        ctx.fillStyle = '#f59e0b';
-        ctx.strokeStyle = '#fff';
+        ctx.fillStyle = pal.pinFill;
+        ctx.strokeStyle = pal.pinStroke;
         ctx.lineWidth = 2;
 
-        ctx.beginPath();
-        ctx.arc(x, y, 7, 0, KinematicsEngine.TWO_PI);
-        ctx.fill();
-        ctx.stroke();
-
-        if (this.showLabels && label) {
-            ctx.fillStyle = '#f59e0b';
-            ctx.font = 'bold 12px JetBrains Mono, monospace';
-            ctx.fillText(label, x + 10, y - 8);
-        }
-        ctx.restore();
-    }
-
-    drawGroundPivot(x, y, label) {
-        const ctx = this.ctx;
-        ctx.save();
-
-        // Pin central
-        ctx.fillStyle = '#f43f5e';
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(x, y, 5, 0, KinematicsEngine.TWO_PI);
         ctx.fill();
         ctx.stroke();
 
-        // Triángulo de soporte fijo
-        ctx.strokeStyle = '#f43f5e';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - 10, y + 15);
-        ctx.lineTo(x + 10, y + 15);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Rayado de tierra
-        ctx.lineWidth = 1.5;
-        for (let i = -12; i <= 12; i += 6) {
-            ctx.beginPath();
-            ctx.moveTo(x + i, y + 15);
-            ctx.lineTo(x + i - 4, y + 21);
-            ctx.stroke();
-        }
-
         if (this.showLabels && label) {
-            ctx.fillStyle = '#f43f5e';
-            ctx.font = '10px JetBrains Mono, monospace';
-            ctx.fillText(label, x + 12, y + 5);
+            ctx.fillStyle = pal.label;
+            ctx.font = '12px "Courier New", monospace';
+            ctx.fillText(label, x + 9, y - 7);
         }
         ctx.restore();
     }
 
-    drawCouplerTriangle(A, B, P) {
+    drawTracerPoint(x, y, label, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillStyle = pal.tracerFill;
+        ctx.strokeStyle = pal.tracerStroke;
         ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 5.5, 0, KinematicsEngine.TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        if (this.showLabels && label) {
+            ctx.fillStyle = pal.tracerFill;
+            ctx.font = 'bold 12px "Courier New", monospace';
+            ctx.fillText(label, x + 9, y - 7);
+        }
+        ctx.restore();
+    }
+
+    drawGroundPivot(x, y, label, pal) {
+        const ctx = this.ctx;
+        ctx.save();
+
+        // Triángulo de apoyo fijo
+        ctx.strokeStyle = pal.ground;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 10, y + 14);
+        ctx.lineTo(x + 10, y + 14);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Rayado de tierra
+        ctx.lineWidth = 1.2;
+        for (let i = -10; i <= 10; i += 5) {
+            ctx.beginPath();
+            ctx.moveTo(x + i, y + 14);
+            ctx.lineTo(x + i - 4, y + 20);
+            ctx.stroke();
+        }
+
+        // Pasador central
+        ctx.fillStyle = pal.pinFill;
+        ctx.strokeStyle = pal.ground;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, KinematicsEngine.TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        if (this.showLabels && label) {
+            ctx.fillStyle = pal.ground;
+            ctx.font = '12px "Courier New", monospace';
+            ctx.fillText(label, x + 12, y + 4);
+        }
+        ctx.restore();
+    }
+
+    drawCouplerTriangle(A, B, P, pal) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.fillStyle = pal.couplerFill;
+        ctx.strokeStyle = pal.couplerStroke;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(A[0], A[1]);
         ctx.lineTo(B[0], B[1]);
@@ -828,10 +1108,10 @@ class AtlasApp {
         ctx.restore();
     }
 
-    drawConstructionLine(p1, p2) {
+    drawConstructionLine(p1, p2, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#475569';
+        ctx.strokeStyle = pal.construction;
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -841,45 +1121,44 @@ class AtlasApp {
         ctx.restore();
     }
 
-    drawSliderGuide(x, y) {
+    drawSliderGuide(x, y, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = pal.construction;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 5]);
         ctx.beginPath();
-        ctx.moveTo(x - 150, y);
-        ctx.lineTo(x + 150, y);
+        ctx.moveTo(x - 160, y);
+        ctx.lineTo(x + 160, y);
         ctx.stroke();
         ctx.restore();
     }
 
-    drawSliderBlock(x, y) {
+    drawSliderBlock(x, y, pal) {
         const ctx = this.ctx;
-        const w = 40;
-        const h = 24;
+        const w = 38;
+        const h = 22;
         ctx.save();
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = '#94a3b8';
+        ctx.fillStyle = pal.sliderFill;
+        ctx.strokeStyle = pal.sliderStroke;
         ctx.lineWidth = 2;
         ctx.fillRect(x - w / 2, y - h / 2, w, h);
         ctx.strokeRect(x - w / 2, y - h / 2, w, h);
         ctx.restore();
     }
 
-    drawYokeFrame(top, bottom, center) {
+    drawYokeFrame(top, bottom, center, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = pal.linkSecondary;
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(top[0], top[1]);
         ctx.lineTo(bottom[0], bottom[1]);
         ctx.stroke();
 
-        // Eje de salida
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = pal.linkTertiary;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(center[0], center[1]);
         ctx.lineTo(center[0] + 100, center[1]);
@@ -887,25 +1166,22 @@ class AtlasApp {
         ctx.restore();
     }
 
-    drawGenevaWheel(cx, cy, radius, nSlots, angle) {
+    drawGenevaWheel(cx, cy, radius, nSlots, angle, pal) {
         const ctx = this.ctx;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
 
-        ctx.strokeStyle = '#f59e0b';
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+        ctx.strokeStyle = pal.linkSecondary;
+        ctx.fillStyle = pal.wheelFill;
         ctx.lineWidth = 2;
-
-        // Cuerpo circular
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, KinematicsEngine.TWO_PI);
         ctx.fill();
         ctx.stroke();
 
-        // Ranuras
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = pal.linkPrimary;
+        ctx.lineWidth = 3;
         for (let i = 0; i < nSlots; i++) {
             const slotAngle = (i * KinematicsEngine.TWO_PI) / nSlots;
             ctx.beginPath();
@@ -916,80 +1192,80 @@ class AtlasApp {
         ctx.restore();
     }
 
-    drawGenevaDriver(cx, cy, sPin, crankRadius) {
+    drawGenevaDriver(cx, cy, sPin, crankRadius, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = pal.construction;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(cx, cy, crankRadius, 0, KinematicsEngine.TWO_PI);
         ctx.stroke();
 
-        this.drawLink([cx, cy], sPin, '#38bdf8', 4);
-        this.drawJoint(sPin[0], sPin[1], 'Perno');
+        this.drawLink([cx, cy], sPin, pal.linkPrimary, 3.5);
+        this.drawJoint(sPin[0], sPin[1], 'Perno', pal);
         ctx.restore();
     }
 
-    drawGear(cx, cy, radius, teeth, angle, color) {
+    drawGear(cx, cy, radius, teeth, angle, color, pal) {
         const ctx = this.ctx;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
 
         ctx.strokeStyle = color;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-        ctx.lineWidth = 2;
-
-        // Círculo primitivo
+        ctx.fillStyle = pal.wheelFill;
+        ctx.lineWidth = 1.75;
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, KinematicsEngine.TWO_PI);
         ctx.fill();
         ctx.stroke();
 
-        // Dientes simplificados tipo plano técnico
-        ctx.lineWidth = 2.5;
+        // Marca radial de referencia para percibir el giro
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(radius, 0);
+        ctx.stroke();
+
+        ctx.lineWidth = 2;
         const dt = KinematicsEngine.TWO_PI / teeth;
         for (let i = 0; i < teeth; i++) {
             const a = i * dt;
             ctx.beginPath();
-            ctx.moveTo((radius - 5) * Math.cos(a), (radius - 5) * Math.sin(a));
-            ctx.lineTo((radius + 6) * Math.cos(a), (radius + 6) * Math.sin(a));
+            ctx.moveTo((radius - 4) * Math.cos(a), (radius - 4) * Math.sin(a));
+            ctx.lineTo((radius + 5) * Math.cos(a), (radius + 5) * Math.sin(a));
             ctx.stroke();
         }
         ctx.restore();
     }
 
-    drawRingGear(cx, cy, radius, teeth) {
+    drawRingGear(cx, cy, radius, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = pal.linkTertiary;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, KinematicsEngine.TWO_PI);
         ctx.stroke();
         ctx.restore();
     }
 
-    drawCamProfile(cx, cy, Rb, h, angle) {
+    drawCamProfile(cx, cy, Rb, h, angle, pal) {
         const ctx = this.ctx;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-angle);
 
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.5;
+        ctx.fillStyle = pal.couplerFill;
+        ctx.strokeStyle = pal.linkPrimary;
+        ctx.lineWidth = 2;
         ctx.beginPath();
 
         const samples = 120;
         for (let i = 0; i <= samples; i++) {
             const th = (i * KinematicsEngine.TWO_PI) / samples;
-            let s = 0;
-            if (th <= Math.PI) {
-                s = (h / 2) * (1 - Math.cos(th));
-            } else {
-                s = (h / 2) * (1 + Math.cos(th - Math.PI));
-            }
+            const s = th <= Math.PI
+                ? (h / 2) * (1 - Math.cos(th))
+                : (h / 2) * (1 + Math.cos(th - Math.PI));
             const r = Rb + s;
             const x = r * Math.sin(th);
             const y = r * Math.cos(th);
@@ -1002,34 +1278,37 @@ class AtlasApp {
         ctx.restore();
     }
 
-    drawRollerFollower(x, y, Rr) {
+    drawRollerFollower(x, y, Rr, pal) {
         const ctx = this.ctx;
         ctx.save();
-        // Rodillo
-        ctx.fillStyle = '#f59e0b';
-        ctx.strokeStyle = '#fff';
+        ctx.strokeStyle = pal.linkSecondary;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y - 80);
+        ctx.stroke();
+
+        ctx.fillStyle = pal.pinFill;
+        ctx.strokeStyle = pal.linkSecondary;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(x, y, Rr, 0, KinematicsEngine.TWO_PI);
         ctx.fill();
         ctx.stroke();
-
-        // Vástago vertical
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y - 80);
-        ctx.stroke();
         ctx.restore();
     }
 
-    drawRatchetWheel(cx, cy, radius, teeth) {
+    drawRatchetWheel(cx, cy, radius, teeth, wheelAngle, pal) {
         const ctx = this.ctx;
         ctx.save();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2;
+        ctx.translate(cx, cy);
+        ctx.rotate(wheelAngle);
+
+        ctx.strokeStyle = pal.linkSecondary;
+        ctx.fillStyle = pal.wheelFill;
+        ctx.lineWidth = 1.75;
         ctx.beginPath();
+
         const dt = KinematicsEngine.TWO_PI / teeth;
         for (let i = 0; i < teeth; i++) {
             const a1 = i * dt;
@@ -1037,33 +1316,36 @@ class AtlasApp {
             const rTip = radius;
             const rRoot = radius * 0.85;
 
-            const x1 = cx + rTip * Math.cos(a1);
-            const y1 = cy + rTip * Math.sin(a1);
-            const x2 = cx + rRoot * Math.cos(a2);
-            const y2 = cy + rRoot * Math.sin(a2);
+            const x1 = rTip * Math.cos(a1);
+            const y1 = rTip * Math.sin(a1);
+            const x2 = rRoot * Math.cos(a2);
+            const y2 = rRoot * Math.sin(a2);
 
             if (i === 0) ctx.moveTo(x1, y1);
             else ctx.lineTo(x1, y1);
             ctx.lineTo(x2, y2);
         }
         ctx.closePath();
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
     }
 
-    drawVelocityVector(x1, y1, x2, y2, label) {
+    drawVelocityVector(x1, y1, x2, y2, label, pal) {
         const ctx = this.ctx;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 3) return;
+
         ctx.save();
-        ctx.strokeStyle = '#10b981';
-        ctx.fillStyle = '#10b981';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = pal.velocity;
+        ctx.fillStyle = pal.velocity;
+        ctx.lineWidth = 1.8;
 
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
 
-        // Punta de flecha
         const angle = Math.atan2(y2 - y1, x2 - x1);
         ctx.beginPath();
         ctx.moveTo(x2, y2);
@@ -1073,131 +1355,168 @@ class AtlasApp {
         ctx.fill();
 
         if (this.showLabels && label) {
-            ctx.font = '10px JetBrains Mono, monospace';
-            ctx.fillText(label, x2 + 5, y2 - 5);
+            ctx.font = '12px "Courier New", monospace';
+            ctx.fillText(label, x2 + 6, y2 - 4);
         }
         ctx.restore();
     }
 
+    /* ==================== LECTURAS Y TABLAS ==================== */
+
     renderMetrics(metrics) {
         const container = document.getElementById('metricsContainer');
-        container.innerHTML = '';
+        const table = document.createElement('table');
+        table.className = 'metrics-table';
+        const tbody = document.createElement('tbody');
 
         for (const [key, val] of Object.entries(metrics)) {
-            const card = document.createElement('div');
-            card.className = 'metric-card';
+            if (HIDDEN_METRIC_KEYS.has(key)) continue;
 
-            const label = document.createElement('div');
-            label.className = 'metric-label';
-            label.textContent = key.replace(/_/g, ' ');
+            const spec = METRIC_SPEC[key] || { label: key.replace(/_/g, ' '), unit: '', digits: 3 };
+            const tr = document.createElement('tr');
+            const th = document.createElement('th');
+            th.scope = 'row';
+            th.textContent = spec.label;
 
-            const value = document.createElement('div');
-            value.className = 'metric-value';
-            
-            if (typeof val === 'number') {
-                value.textContent = val.toFixed(3);
-                if (key.includes('angle') || key.includes('mu')) {
-                    value.textContent += '°';
+            const td = document.createElement('td');
+
+            if (spec.type === 'point' && Array.isArray(val)) {
+                td.textContent = `(${val[0].toFixed(3)}, ${val[1].toFixed(3)}) ${spec.unit || ''}`.trim();
+            } else if (spec.type === 'status') {
+                td.classList.add('metric-text');
+                td.textContent = String(val);
+                if (spec.flagKey && key in metrics) {
+                    td.classList.add(metrics[spec.flagKey] ? 'state-ok' : 'state-alert');
                 }
+            } else if (spec.type === 'text' || typeof val !== 'number') {
+                td.classList.add('metric-text');
+                td.textContent = String(val);
             } else {
-                value.textContent = val;
+                const digits = typeof spec.digits === 'number' ? spec.digits : 3;
+                const formatted = val.toFixed(digits);
+                td.textContent = spec.unit ? (spec.unit === '°' ? `${formatted}°` : `${formatted} ${spec.unit}`) : formatted;
             }
 
-            if (key === 'transmission_quality') {
-                if (val.includes('Óptimo')) value.classList.add('safe');
-                else value.classList.add('alert');
-            }
-
-            card.appendChild(label);
-            card.appendChild(value);
-            container.appendChild(card);
+            tr.appendChild(th);
+            tr.appendChild(td);
+            tbody.appendChild(tr);
         }
+
+        table.appendChild(tbody);
+        container.innerHTML = '';
+        container.appendChild(table);
     }
 
     renderErrorState(msg) {
         const container = document.getElementById('metricsContainer');
-        container.innerHTML = `
-            <div class="metric-card" style="grid-column: 1 / -1; border-color: var(--accent-red);">
-                <div class="metric-label" style="color: var(--accent-red);">Singularidad Cinemática</div>
-                <div class="metric-value" style="font-size: 0.8rem; color: #fca5a5;">${msg}</div>
-            </div>
-        `;
+        container.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'singularity-notice';
+        const title = document.createElement('strong');
+        title.textContent = 'Singularidad / fuera de dominio';
+        const text = document.createElement('span');
+        text.textContent = msg;
+        box.appendChild(title);
+        box.appendChild(text);
+        container.appendChild(box);
     }
 
+    /* ==================== TRATADO Y MATRIZ DE SÍNTESIS ==================== */
+
     renderTheoryTab() {
+        const tocList = document.getElementById('theoryTocList');
         const container = document.getElementById('theoryArticles');
+        tocList.innerHTML = '';
         container.innerHTML = '';
 
         for (const [id, data] of Object.entries(MECHANISM_CATALOG)) {
-            const card = document.createElement('div');
-            card.className = 'doc-card';
-            card.id = `theory-${id}`;
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = `#theory-${id}`;
+            a.textContent = data.name;
+            li.appendChild(a);
+            tocList.appendChild(li);
 
-            card.innerHTML = `
-                <h2>${data.name} — <span style="font-size:0.95rem; color: var(--text-muted);">${data.subtitle}</span></h2>
-                <div style="margin-bottom: 12px;">
-                    <span class="mech-badge">${data.family}</span>
-                    <span class="mech-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">${data.dof} Grado de Libertad</span>
-                    <span class="mech-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">Entrada: ${data.input_type} → Salida: ${data.output_type}</span>
+            const section = document.createElement('section');
+            section.className = 'doc-section';
+            section.id = `theory-${id}`;
+
+            section.innerHTML = `
+                <div class="mech-doc-head">
+                    <h2>${data.name}</h2>
+                    <button type="button" class="btn-inline" data-load-mech="${id}">Abrir en laboratorio</button>
                 </div>
-                
+                <p class="mech-doc-subtitle">${data.subtitle}</p>
+                <p class="mech-meta-line">
+                    <strong>Familia:</strong> ${data.family} ·
+                    <strong>Movilidad:</strong> ${data.dof} GDL ·
+                    <strong>Transformación:</strong> ${data.input_label} → ${data.output_label}
+                </p>
                 <p>${data.description}</p>
-                
-                <div class="section-title">Ecuaciones de Lazo Cinemático y Velocidad</div>
-                <div class="math-block">$$\\begin{aligned} ${data.equation} \\\\ ${data.velocity_eq} \\end{aligned}$$</div>
-                
-                <div class="section-title">Contexto Histórico y Genealogía</div>
-                <p style="font-style: italic; color: var(--text-muted);">${data.historical_context}</p>
-                
-                <div class="section-title">Aplicaciones Industriales de Ingeniería</div>
+                <h3>Ecuaciones cinemáticas</h3>
+                <div class="math-block">
+                    ${data.equation_html}
+                    ${data.velocity_html}
+                </div>
+                <h3>Contexto histórico</h3>
+                <p>${data.historical_context}</p>
+                <h3>Aplicaciones</h3>
                 <ul>
-                    ${data.industrial_uses.map(u => `<li>${u}</li>`).join('')}
+                    ${data.industrial_uses.map((u) => `<li>${u}</li>`).join('')}
                 </ul>
             `;
-            container.appendChild(card);
+            container.appendChild(section);
         }
+
+        container.querySelectorAll('[data-load-mech]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                this.openMechanismInWorkbench(e.currentTarget.getAttribute('data-load-mech'));
+            });
+        });
     }
 
     renderMatrixTab() {
         const tbody = document.getElementById('matrixTableBody');
         tbody.innerHTML = '';
 
-        MOTION_TRANSFORM_MATRIX.forEach(row => {
+        MOTION_TRANSFORM_MATRIX.forEach((row) => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${row.input}</strong></td>
                 <td><strong>${row.output}</strong></td>
                 <td>
-                    ${row.mechanisms.map(mId => {
-                        const m = MECHANISM_CATALOG[mId];
-                        return `<span class="pill-mech" data-load-mech="${mId}">${m.name}</span>`;
-                    }).join('')}
+                    <div class="mech-link-list">
+                        ${row.mechanisms.map((mId) => {
+                            const m = MECHANISM_CATALOG[mId];
+                            return `<button type="button" class="mech-load-btn" data-load-mech="${mId}">${m.name}</button>`;
+                        }).join('')}
+                    </div>
                 </td>
-                <td style="color: var(--text-muted); font-size: 0.85rem;">${row.note}</td>
+                <td>${row.note}</td>
             `;
             tbody.appendChild(tr);
         });
 
-        // Click en pills para cargar mecanismo
-        document.querySelectorAll('[data-load-mech]').forEach(pill => {
-            pill.addEventListener('click', (e) => {
-                const mId = e.currentTarget.getAttribute('data-load-mech');
-                document.getElementById('mechSelector').value = mId;
-                this.loadMechanism(mId);
-                
-                // Cambiar a la pestaña de simulador
-                document.querySelector('[data-tab="tab-workbench"]').click();
+        tbody.querySelectorAll('[data-load-mech]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                this.openMechanismInWorkbench(e.currentTarget.getAttribute('data-load-mech'));
             });
         });
     }
 
+    openMechanismInWorkbench(mechId) {
+        this.loadMechanism(mechId);
+        document.querySelector('[data-tab="tab-workbench"]').click();
+    }
+
+    /* ==================== EXPORTACIÓN CSV Y SVG ==================== */
+
     exportCSV() {
         if (!this.trajectory || this.trajectory.length === 0) {
-            alert("No hay trayectoria calculada para exportar.");
             return;
         }
 
-        let csv = "step,input_rad,input_deg,x,y\n";
+        let csv = 'step,input_rad,input_deg,x_m,y_m\n';
         this.trajectory.forEach((st, idx) => {
             const pt = st.points.P || st.points.B || st.points.Cout || st.points.ContactPoint || st.points.YokeCenter;
             if (pt) {
@@ -1217,24 +1536,40 @@ class AtlasApp {
     exportSVG() {
         const w = 800;
         const h = 600;
-        let svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n`;
-        svg += `<rect width="100%" height="100%" fill="#0f141d"/>\n`;
-        svg += `<!-- Generado por Atlas Machinarum - Autor: Loren -->\n`;
+        const cx = w / 2;
+        const cy = h / 2;
+        const pal = this.getCanvasPalette();
 
-        // Exportar curva de trayectoria
+        let svg = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+        svg += `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n`;
+        svg += `<!-- ATLAS MACHINARUM — CC0 1.0 Universal -->\n`;
+        svg += `<rect width="100%" height="100%" fill="${pal.bg}"/>\n`;
+        svg += `<line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="${pal.gridAxis}" stroke-width="1"/>\n`;
+        svg += `<line x1="${cx}" y1="0" x2="${cx}" y2="${h}" stroke="${pal.gridAxis}" stroke-width="1"/>\n`;
+
         if (this.trajectory && this.trajectory.length > 1) {
-            let ptsStr = "";
+            let ptsStr = '';
             this.trajectory.forEach((st, idx) => {
                 const pt = st.points.P || st.points.B || st.points.Cout || st.points.ContactPoint || st.points.YokeCenter;
                 if (pt) {
-                    const sx = (w / 2 + pt[0] * this.scale).toFixed(2);
-                    const sy = (h / 2 - pt[1] * this.scale).toFixed(2);
+                    const sx = (cx + pt[0] * this.scale).toFixed(2);
+                    const sy = (cy - pt[1] * this.scale).toFixed(2);
                     ptsStr += `${idx === 0 ? 'M' : 'L'} ${sx} ${sy} `;
                 }
             });
-            svg += `<path d="${ptsStr}" fill="none" stroke="#38bdf8" stroke-width="2"/>\n`;
+            svg += `<path d="${ptsStr.trim()}" fill="none" stroke="${pal.trajectory}" stroke-width="2"/>\n`;
         }
-        svg += `</svg>`;
+
+        if (this.lastState && this.lastState.points) {
+            for (const [name, pt] of Object.entries(this.lastState.points)) {
+                const sx = (cx + pt[0] * this.scale).toFixed(2);
+                const sy = (cy - pt[1] * this.scale).toFixed(2);
+                svg += `<circle cx="${sx}" cy="${sy}" r="4" fill="${pal.pinFill}" stroke="${pal.pinStroke}" stroke-width="1.5"/>\n`;
+                svg += `<text x="${(parseFloat(sx) + 8).toFixed(2)}" y="${(parseFloat(sy) - 6).toFixed(2)}" font-family="Courier New, monospace" font-size="11" fill="${pal.label}">${name}</text>\n`;
+            }
+        }
+
+        svg += `</svg>\n`;
 
         const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1246,7 +1581,6 @@ class AtlasApp {
     }
 }
 
-// Iniciar aplicación al cargar el DOM
 window.addEventListener('DOMContentLoaded', () => {
     window.atlasApp = new AtlasApp();
 });

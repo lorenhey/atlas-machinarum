@@ -1,331 +1,519 @@
 /**
- * ATLAS MACHINARUM - Tratado Teórico y Catálogo Historiográfico
- * Documentación de ingeniería, ecuaciones en LaTeX y aplicaciones industriales.
- * Autor: Loren
+ * ATLAS MACHINARUM — Catálogo Técnico y Tratado Analítico
+ * Ecuaciones nativas en MathML, parámetros SI y referencias históricas.
+ * Dedicado al dominio público (CC0 1.0 Universal).
  */
+
+export const MOTION_FILTERS = [
+    { id: "all", label: "Todos los movimientos (11)" },
+    { id: "rot_to_rec", label: "Rotación continua → Traslación alternativa" },
+    { id: "rot_to_osc", label: "Rotación continua → Rotación oscilante" },
+    { id: "rot_to_int", label: "Rotación → Rotación intermitente" },
+    { id: "rot_to_rot", label: "Rotación continua → Rotación continua" },
+    { id: "rot_to_line", label: "Rotación → Línea recta" },
+    { id: "path_to_path", label: "Trayectoria 2D → Trayectoria escalada" }
+];
 
 export const MECHANISM_CATALOG = {
     "slider_crank": {
         id: "slider_crank",
-        name: "Biela-Manivela",
-        subtitle: "Conversión de rotación continua en traslación rectilínea alternativa",
-        family: "Eslabonamientos Planos (Linkages)",
+        name: "Biela-manivela",
+        subtitle: "Conversión de rotación continua en traslación alternativa",
+        family: "Eslabonamientos planos",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "oscillating_linear",
+        motion_category: "rot_to_rec",
+        input_label: "Rotación continua",
+        output_label: "Traslación alternativa",
         params: {
-            crank: { label: "Radio de Manivela (R)", val: 0.05, min: 0.01, max: 0.15, step: 0.005, unit: "m" },
-            rod: { label: "Longitud de Biela (L)", val: 0.20, min: 0.05, max: 0.40, step: 0.01, unit: "m" },
+            crank: { label: "Radio de manivela (R)", val: 0.05, min: 0.01, max: 0.15, step: 0.005, unit: "m" },
+            rod: { label: "Longitud de biela (L)", val: 0.20, min: 0.05, max: 0.40, step: 0.01, unit: "m" },
             offset: { label: "Descentrado (E)", val: 0.0, min: -0.05, max: 0.05, step: 0.005, unit: "m" }
         },
-        equation: `x_B(\\theta) = R\\cos\\theta + \\sqrt{L^2 - (E - R\\sin\\theta)^2}`,
-        velocity_eq: `\\dot{x}_B(\\theta) = -R\\omega \\left( \\sin\\theta + \\frac{R\\sin(2\\theta)}{2\\sqrt{L^2 - R^2\\sin^2\\theta}} \\right)`,
-        description: `El mecanismo de biela-manivela es el elemento cinemático primordial de la Revolución Industrial y la base de los motores de combustión interna, compresores de pistón y prensas mecánicas. 
-Convierte el movimiento circular uniforme de la manivela en un vaivén lineal no armónico del pistón. Debido a la longitud finita de la biela $L$, la aceleración no es senoidal pura: presenta armónicos superiores (fuerzas de inercia de segundo orden) que exigen contrapesos dinámicos en cigüeñales de ingeniería automotriz.`,
-        historical_context: `Aparece por primera vez documentado formalmente en el aserradero hidráulico de Hierápolis (siglo III d.C.) y fue perfeccionado sistemáticamente por Al-Jazari (1206) y Francesco di Giorgio Martini (siglo XV), antes de convertirse en el corazón motriz de las máquinas de vapor de Watt y los motores Otto y Diésel.`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>x</mi><mi>B</mi></msub><mo>(</mo><mi>θ</mi><mo>)</mo>
+                <mo>=</mo>
+                <mi>R</mi><mi>cos</mi><mi>θ</mi>
+                <mo>+</mo>
+                <msqrt>
+                    <msup><mi>L</mi><mn>2</mn></msup>
+                    <mo>−</mo>
+                    <msup>
+                        <mrow><mo>(</mo><mi>E</mi><mo>−</mo><mi>R</mi><mi>sin</mi><mi>θ</mi><mo>)</mo></mrow>
+                        <mn>2</mn>
+                    </msup>
+                </msqrt>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <msub><mover><mi>x</mi><mo>˙</mo></mover><mi>B</mi></msub><mo>(</mo><mi>θ</mi><mo>)</mo>
+                <mo>=</mo>
+                <mo>−</mo><mi>R</mi><mi>ω</mi>
+                <mrow>
+                    <mo>(</mo>
+                    <mi>sin</mi><mi>θ</mi>
+                    <mo>+</mo>
+                    <mfrac>
+                        <mrow><mi>R</mi><mi>sin</mi><mo>(</mo><mn>2</mn><mi>θ</mi><mo>)</mo></mrow>
+                        <mrow><mn>2</mn><msqrt><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>R</mi><mn>2</mn></msup><msup><mi>sin</mi><mn>2</mn></msup><mi>θ</mi></msqrt></mrow>
+                    </mfrac>
+                    <mo>)</mo>
+                </mrow>
+                <mspace width="1em"/>
+                <mtext>(para </mtext><mi>E</mi><mo>=</mo><mn>0</mn><mtext>)</mtext>
+            </math>`,
+        description: `Convierte el giro continuo de una manivela en el vaivén rectilíneo de una corredera. Debido a la longitud finita de la biela <em>L</em>, la ley de movimiento no es armónica pura: aparecen armónicos pares en la aceleración (fuerzas de inercia de segundo orden) que determinan el equilibrado dinámico en motores y compresores. La rotación completa es admisible solo cuando <em>L</em> ≥ <em>R</em> + |<em>E</em>|.`,
+        historical_context: `El testimonio arqueológico más antiguo con transmisión hidráulica corresponde al aserradero romano de Hierápolis (siglo III d.C.). Fue descrito con detalle técnico por Al-Jazari en 1206 y adoptado en las máquinas de vapor del siglo XVIII y los motores alternativos modernos.`,
         industrial_uses: [
-            "Motores de combustión interna alternativos (ciclo Otto y Diésel).",
+            "Motores de combustión interna alternativos (ciclos Otto y Diésel).",
             "Compresores de aire y bombas de émbolo recíproco.",
-            "Prensas mecánicas de estampado y forja en caliente.",
-            "Máquinas de coser industriales y telares automáticos."
+            "Prensas mecánicas excéntricas de estampado y forja.",
+            "Máquinas de coser industriales y accionamientos de sierras alternativas."
         ]
     },
 
     "four_bar": {
         id: "four_bar",
-        name: "Cuatro Barras",
-        subtitle: "El eslabonamiento articulado cerrado más elemental y versátil",
-        family: "Eslabonamientos Planos (Linkages)",
+        name: "Cuatro barras (4R)",
+        subtitle: "Eslabonamiento articulado cerrado de un grado de libertad",
+        family: "Eslabonamientos planos",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "oscillating_rotation",
+        motion_category: "rot_to_osc",
+        input_label: "Rotación continua",
+        output_label: "Rotación oscilante",
         params: {
-            ground: { label: "Bancada / Fijo (r1)", val: 0.20, min: 0.05, max: 0.40, step: 0.01, unit: "m" },
-            crank: { label: "Manivela / Entrada (r2)", val: 0.05, min: 0.01, max: 0.20, step: 0.005, unit: "m" },
-            coupler: { label: "Acoplador / Biela (r3)", val: 0.15, min: 0.05, max: 0.35, step: 0.01, unit: "m" },
-            rocker: { label: "Balancín / Salida (r4)", val: 0.15, min: 0.05, max: 0.35, step: 0.01, unit: "m" },
-            cp_length: { label: "Distancia al Punto P", val: 0.10, min: 0.0, max: 0.30, step: 0.01, unit: "m" },
-            cp_angle: { label: "Ángulo de Desfase P", val: 0.5, min: -3.14, max: 3.14, step: 0.1, unit: "rad" }
+            ground: { label: "Bancada fija (r₁)", val: 0.20, min: 0.05, max: 0.40, step: 0.01, unit: "m" },
+            crank: { label: "Manivela de entrada (r₂)", val: 0.05, min: 0.01, max: 0.20, step: 0.005, unit: "m" },
+            coupler: { label: "Acoplador (r₃)", val: 0.15, min: 0.05, max: 0.35, step: 0.01, unit: "m" },
+            rocker: { label: "Balancín de salida (r₄)", val: 0.15, min: 0.05, max: 0.35, step: 0.01, unit: "m" },
+            cp_length: { label: "Distancia al punto P", val: 0.10, min: 0.0, max: 0.30, step: 0.01, unit: "m" },
+            cp_angle: { label: "Ángulo de desfase P", val: 0.5, min: -3.14, max: 3.14, step: 0.1, unit: "rad" }
         },
-        equation: `\\mathbf{r}_1 + \\mathbf{r}_4 = \\mathbf{r}_2 + \\mathbf{r}_3 \\quad \\implies \\quad r_1 + r_4 e^{i\\theta_4} = r_2 e^{i\\theta_2} + r_3 e^{i\\theta_3}`,
-        velocity_eq: `\\cos\\mu = \\frac{r_3^2 + r_4^2 - D^2}{2 r_3 r_4}, \\quad D = \\| \\mathbf{r}_1 - \\mathbf{r}_2 \\|`,
-        description: `El eslabonamiento de cuatro barras articulado (4R) posee un único grado de libertad según el criterio de Grübler-Kutzbach ($M = 3(4 - 1) - 2(4) = 1$). 
-La ley de Grashof determina si algún eslabón puede girar de manera continua: si la suma del eslabón más corto y el más largo es menor o igual a la suma de los otros dos ($s + l \\le p + q$), existe al menos un eslabón de rotación continua. 
-El ángulo de transmisión $\\mu$ entre el acoplador y el balancín mide la eficiencia mecánica en la transmisión de fuerza; los valores óptimos se sitúan entre $45^\\circ$ y $135^\\circ$.`,
-        historical_context: `Analizado sistemáticamente por Ferdinand Freudenstein en 1955 mediante su célebre ecuación de síntesis analítica, este mecanismo fue la piedra fundamental sobre la que Franz Reuleaux erigió la cinemática moderna en 1876.`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>r</mi><mn>1</mn></msub>
+                <mo>+</mo>
+                <msub><mi>r</mi><mn>4</mn></msub><msup><mi>e</mi><mrow><mi>i</mi><msub><mi>θ</mi><mn>4</mn></msub></mrow></msup>
+                <mo>=</mo>
+                <msub><mi>r</mi><mn>2</mn></msub><msup><mi>e</mi><mrow><mi>i</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow></msup>
+                <mo>+</mo>
+                <msub><mi>r</mi><mn>3</mn></msub><msup><mi>e</mi><mrow><mi>i</mi><msub><mi>θ</mi><mn>3</mn></msub></mrow></msup>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>cos</mi><mi>μ</mi>
+                <mo>=</mo>
+                <mfrac>
+                    <mrow><msubsup><mi>r</mi><mn>3</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>r</mi><mn>4</mn><mn>2</mn></msubsup><mo>−</mo><msup><mi>D</mi><mn>2</mn></msup></mrow>
+                    <mrow><mn>2</mn><msub><mi>r</mi><mn>3</mn></msub><msub><mi>r</mi><mn>4</mn></msub></mrow>
+                </mfrac>
+                <mo>,</mo><mspace width="1em"/>
+                <mi>D</mi><mo>=</mo><mo>‖</mo><msub><mi mathvariant="bold">O</mi><mn>4</mn></msub><mo>−</mo><mi mathvariant="bold">A</mi><mo>‖</mo>
+            </math>`,
+        description: `Posee movilidad <em>M</em> = 3(4 − 1) − 2(4) = 1. La ley de Grashof establece si algún eslabón puede girar 360° de manera continua: cuando <em>s</em> + <em>l</em> ≤ <em>p</em> + <em>q</em>, el eslabón más corto puede completar giros. El ángulo de transmisión <em>μ</em> entre el acoplador y el balancín cuantifica la componente efectiva de fuerza; en práctica de diseño suele mantenerse entre 45° y 135°.`,
+        historical_context: `Formalizado por Franz Reuleaux (1876) como unidad elemental de cadenas cerradas y tratado analíticamente por Ferdinand Freudenstein (1955) en la síntesis algebraica de mecanismos.`,
         industrial_uses: [
-            "Sistemas de suspensión automotriz independiente (doble horquilla / McPherson).",
-            "Mecanismos de bombeo petrolero (aparato de bombeo de balancín).",
-            "Limpiaparabrisas automotrices y pantógrafos de trenes de alta velocidad.",
-            "Palas cargadoras, retroexcavadoras y prensas articuladas."
+            "Suspensiones vehiculares independientes de doble horquilla.",
+            "Aparatos de bombeo petrolero de balancín.",
+            "Limpiaparabrisas y compuertas articuladas.",
+            "Cinemática de palas cargadoras, retroexcavadoras y prensas de rodillera."
         ]
     },
 
     "scotch_yoke": {
         id: "scotch_yoke",
-        name: "Yugo Escocés",
-        subtitle: "Generador de movimiento armónico simple puro sin armónicos parásitos",
-        family: "Mecanismos de Corredera y Ranura",
+        name: "Yugo escocés",
+        subtitle: "Conversión a movimiento armónico simple sin armónicos secundarios",
+        family: "Corredera y ranura",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "oscillating_linear",
+        motion_category: "rot_to_rec",
+        input_label: "Rotación continua",
+        output_label: "Traslación alternativa",
         params: {
-            crank: { label: "Radio de Manivela (R)", val: 0.05, min: 0.01, max: 0.15, step: 0.005, unit: "m" }
+            crank: { label: "Radio de manivela (R)", val: 0.05, min: 0.01, max: 0.15, step: 0.005, unit: "m" }
         },
-        equation: `x(t) = R\\cos(\\omega t), \\quad v(t) = -R\\omega\\sin(\\omega t), \\quad a(t) = -R\\omega^2\\cos(\\omega t)`,
-        velocity_eq: `\\text{Distorsión armónica THD} = 0\\% \\quad (\\text{Espectro senoidal puro})`,
-        description: `A diferencia de la biela-manivela tradicional, donde la obliquidad de la biela introduce infinitos armónicos pares en la aceleración, el yugo escocés traslada la proyección ortogonal exacta del perno giratorio. 
-El desplazamiento, la velocidad y la aceleración son funciones senoidales rigurosas de frecuencia fundamental única. Esto elimina las vibraciones de segundo orden y permite una desaceleración suave en los extremos de carrera, a costa de una mayor presión de contacto superficial en la ranura deslizante.`,
-        historical_context: `Ampliamente empleado en bombas de vapor de acción directa en Escocia e Inglaterra durante el siglo XIX, se convirtió en el mecanismo preferido para actuadores neumáticos de válvulas de alta precisión y probadores de fatiga senoidal.`,
+        equation_html: `
+            <math display="block">
+                <mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>R</mi><mi>cos</mi><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo>
+                <mo>,</mo><mspace width="1em"/>
+                <mi>v</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mo>−</mo><mi>R</mi><mi>ω</mi><mi>sin</mi><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>a</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mo>−</mo><mi>R</mi><msup><mi>ω</mi><mn>2</mn></msup><mi>cos</mi><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo>
+                <mspace width="1em"/>
+                <mtext>(distorsión armónica THD = 0 %)</mtext>
+            </math>`,
+        description: `Proyecta ortogonalmente la posición de un perno rotatorio sobre una ranura recta perpendicular al eje de salida. A diferencia de la biela-manivela, posición, velocidad y aceleración son senoides puras sin armónicos de orden superior. Como compromiso mecánico, el contacto deslizante en la ranura soporta cargas laterales directas y mayor desgaste.`,
+        historical_context: `Empleado extensamente en bombas de vapor y maquinaria marina británica durante el siglo XIX; hoy sigue vigente en actuadores de válvulas de cuarto de vuelta y bancos de ensayo senoidal.`,
         industrial_uses: [
-            "Actuadores neumáticos e hidráulicos para válvulas esféricas de cuartos de vuelta.",
-            "Máquinas de ensayo de fatiga y calibración de acelerómetros.",
-            "Compresores de refrigeración herméticos compactos.",
-            "Sierras de vaivén de alta frecuencia y corte suave."
+            "Actuadores neumáticos e hidráulicos para válvulas esféricas y de mariposa.",
+            "Equipos de ensayo de fatiga y calibración de acelerómetros.",
+            "Compresores herméticos compactos.",
+            "Sierras de vaivén de carrera corta."
         ]
     },
 
     "geneva": {
         id: "geneva",
-        name: "Cruz de Malta (Geneva Drive)",
-        subtitle: "Conversión de rotación continua en indexación angular intermitente",
-        family: "Mecanismos Intermitentes",
+        name: "Cruz de Malta (Geneva)",
+        subtitle: "Indexación angular intermitente con bloqueo mecánico",
+        family: "Mecanismos intermitentes",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "intermittent_rotation",
+        motion_category: "rot_to_int",
+        input_label: "Rotación continua",
+        output_label: "Rotación intermitente",
         params: {
-            n_slots: { label: "Número de Ranuras (N)", val: 4, min: 3, max: 8, step: 1, unit: "ranuras" },
-            center_distance: { label: "Distancia entre Ejes (C)", val: 0.10, min: 0.05, max: 0.25, step: 0.01, unit: "m" }
+            n_slots: { label: "Número de ranuras (N)", val: 4, min: 3, max: 8, step: 1, unit: "ranuras" },
+            center_distance: { label: "Distancia entre ejes (C)", val: 0.10, min: 0.05, max: 0.25, step: 0.01, unit: "m" }
         },
-        equation: `R_2 = C \\sin\\left(\\frac{\\pi}{N}\\right), \\quad R_3 = C \\cos\\left(\\frac{\\pi}{N}\\right)`,
-        velocity_eq: `\\tan\\beta(\\theta_2) = \\frac{-R_2\\sin\\theta_2}{C - R_2\\cos\\theta_2} \\quad \\text{para } |\\theta_2| \\le \\frac{\\pi}{2} - \\frac{\\pi}{N}`,
-        description: `La cruz de Malta o mecanismo de Ginebra produce un giro intermitente preciso con un período de bloqueo mecánico (*dwell*) absoluto.
-El perno de la rueda conductora ingresa a la ranura radial en dirección exactamente tangente a la misma, lo que garantiza que la aceleración angular de arranque sea cero y el impacto inicial quede minimizado. Durante la fase inactiva, un collarín circular concéntrico calza en el arco de la cruz, impidiendo cualquier giro accidental.`,
-        historical_context: `Desarrollado originalmente por los relojeros suizos de Ginebra (siglo XVII) para prevenir el sobrebobinado de resortes reales, alcanzó su gloria mundial al resolver el arrastre intermitente cuadro a cuadro de la película cinematográfica de 35 mm en proyectores (24 cuadros por segundo con tiempo de exposición quieto).`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>R</mi><mn>2</mn></msub><mo>=</mo><mi>C</mi><mi>sin</mi><mo>(</mo><mfrac><mi>π</mi><mi>N</mi></mfrac><mo>)</mo>
+                <mo>,</mo><mspace width="1em"/>
+                <msub><mi>R</mi><mn>3</mn></msub><mo>=</mo><mi>C</mi><mi>cos</mi><mo>(</mo><mfrac><mi>π</mi><mi>N</mi></mfrac><mo>)</mo>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>tan</mi><mi>β</mi><mo>(</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>)</mo>
+                <mo>=</mo>
+                <mfrac>
+                    <mrow><mo>−</mo><msub><mi>R</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow>
+                    <mrow><mi>C</mi><mo>−</mo><msub><mi>R</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow>
+                </mfrac>
+                <mspace width="1em"/>
+                <mtext>para </mtext>
+                <mo>|</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>|</mo><mo>≤</mo>
+                <mfrac><mi>π</mi><mn>2</mn></mfrac><mo>−</mo><mfrac><mi>π</mi><mi>N</mi></mfrac>
+            </math>`,
+        description: `Transforma una rotación continua en pasos angulares discretos separados por un período de reposo (<em>dwell</em>). El perno conductor entra y sale de cada ranura de forma tangente, anulando la velocidad angular inicial y reduciendo el choque al enganchar; durante el reposo, un disco de bloqueo inmoviliza la rueda conducida.`,
+        historical_context: `Originado en la relojería suiza de Ginebra en el siglo XVII como limitador de cuerda en resortes reales; luego se utilizó masivamente para el arrastre intermitente de película en proyectores cinematográficos de 35 mm.`,
         industrial_uses: [
-            "Mesas de indexado rotativas en líneas de montaje y mecanizado transfer.",
-            "Proyectores cinematográficos clásicos de 35 mm y 70 mm.",
-            "Llenadoras, etiquetadoras y dosificadoras en envasado farmacéutico.",
-            "Cambiadores automáticos de herramientas (ATC) en centros de mecanizado CNC."
+            "Mesas rotativas de indexado en líneas de ensamble y máquinas transfer.",
+            "Proyectores cinematográficos mecánicos de 35 mm y 70 mm.",
+            "Llenadoras, etiquetadoras y dosificadoras de envasado.",
+            "Cambiadores de herramientas en centros de mecanizado."
         ]
     },
 
     "gears": {
         id: "gears",
-        name: "Par de Engranajes Rectos",
-        subtitle: "Transmisión de par y velocidad angular con relación cinemática rigurosamente constante",
-        family: "Transmisiones Dentadas",
+        name: "Par de engranajes rectos",
+        subtitle: "Transmisión dentada con relación de velocidades constante",
+        family: "Transmisiones dentadas",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "continuous_rotation",
+        motion_category: "rot_to_rot",
+        input_label: "Rotación continua",
+        output_label: "Rotación continua",
         params: {
-            n1: { label: "Dientes Conductor (n1)", val: 20, min: 10, max: 60, step: 1, unit: "dientes" },
-            n2: { label: "Dientes Conducido (n2)", val: 40, min: 10, max: 80, step: 1, unit: "dientes" },
-            module: { label: "Módulo Normalizado (m)", val: 0.002, min: 0.001, max: 0.005, step: 0.0005, unit: "m" }
+            n1: { label: "Dientes conductor (n₁)", val: 20, min: 10, max: 60, step: 1, unit: "dientes" },
+            n2: { label: "Dientes conducido (n₂)", val: 40, min: 10, max: 80, step: 1, unit: "dientes" },
+            module: { label: "Módulo normalizado (m)", val: 0.002, min: 0.001, max: 0.005, step: 0.0005, unit: "m" }
         },
-        equation: `d_1 = m \\cdot n_1, \\quad d_2 = m \\cdot n_2, \\quad a = \\frac{d_1 + d_2}{2}`,
-        velocity_eq: `i = \\frac{\\omega_1}{\\omega_2} = -\\frac{n_2}{n_1} = -\\frac{r_2}{r_1}`,
-        description: `El par de engranajes rectos cilíndricos satisface la ley fundamental del engrane: la normal común en el punto de contacto entre dos perfiles dentados pasa invariablemente por el punto primitivo fijo $P$, manteniendo la relación de velocidades angulares $i$ exactamente constante y libre de fluctuaciones instantáneas.
-Los perfiles de evolvente de círculo (involuta) poseen la propiedad geométrica insuperable de tolerar pequeñas variaciones en la distancia entre centros sin alterar la relación de transmisión ni la suavidad cinemática.`,
-        historical_context: `Conceptualizados en sus principios matemáticos por Leonhard Euler en 1762 y formalizados por Robert Willis, sustituyeron a las primitivas ruedas dentadas de clavijas de madera de los molinos medievales.`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>d</mi><mn>1</mn></msub><mo>=</mo><mi>m</mi><mo>·</mo><msub><mi>n</mi><mn>1</mn></msub>
+                <mo>,</mo><mspace width="1em"/>
+                <msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><mi>m</mi><mo>·</mo><msub><mi>n</mi><mn>2</mn></msub>
+                <mo>,</mo><mspace width="1em"/>
+                <mi>a</mi><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>i</mi><mo>=</mo>
+                <mfrac><msub><mi>ω</mi><mn>1</mn></msub><msub><mi>ω</mi><mn>2</mn></msub></mfrac>
+                <mo>=</mo>
+                <mo>−</mo><mfrac><msub><mi>n</mi><mn>2</mn></msub><msub><mi>n</mi><mn>1</mn></msub></mfrac>
+                <mo>=</mo>
+                <mo>−</mo><mfrac><msub><mi>r</mi><mn>2</mn></msub><msub><mi>r</mi><mn>1</mn></msub></mfrac>
+            </math>`,
+        description: `Cumple la ley fundamental del engrane: la normal común en el punto de contacto pasa siempre por el punto primitivo fijo <em>P</em>, manteniendo constante la relación de velocidades angulares. Los perfiles de evolvente de círculo toleran pequeñas variaciones en la distancia entre centros <em>a</em> sin degradar la relación de transmisión.`,
+        historical_context: `La geometría de perfiles de evolvente fue formulada por Leonhard Euler en la década de 1760 y sistematizada para la práctica industrial por Robert Willis en el siglo XIX.`,
         industrial_uses: [
-            "Cajas reductoras de velocidad en maquinaria pesada y minería.",
-            "Transmisiones mecánicas de tornos paralelos y fresadoras universales.",
-            "Bombas hidráulicas de engranajes para circuitos oleohidráulicos.",
-            "Mecanismos de sincronización de árboles de levas."
+            "Reductores de velocidad de ejes paralelos.",
+            "Cajas de avances y cabezales de tornos y fresadoras.",
+            "Bombas oleohidráulicas de engranajes externos.",
+            "Trenes de distribución y sincronización de ejes."
         ]
     },
 
     "planetary": {
         id: "planetary",
-        name: "Tren Epicicloidal / Planetario",
-        subtitle: "Densidad de par y reducciones colosales en configuración coaxial",
-        family: "Transmisiones Dentadas",
+        name: "Tren epicicloidal (planetario)",
+        subtitle: "Transmisión coaxial gobernada por la ecuación de Willis",
+        family: "Transmisiones dentadas",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "continuous_rotation",
+        motion_category: "rot_to_rot",
+        input_label: "Rotación continua",
+        output_label: "Rotación continua",
         params: {
-            n_sun: { label: "Dientes Sol (Z_s)", val: 20, min: 12, max: 40, step: 2, unit: "dientes" },
-            n_planet: { label: "Dientes Satélite (Z_p)", val: 20, min: 10, max: 30, step: 1, unit: "dientes" },
-            n_ring: { label: "Dientes Corona (Z_r = Z_s + 2Z_p)", val: 60, min: 36, max: 100, step: 2, unit: "dientes" },
+            n_sun: { label: "Dientes del sol (Zs)", val: 20, min: 12, max: 40, step: 2, unit: "dientes" },
+            n_planet: { label: "Dientes del satélite (Zp)", val: 20, min: 10, max: 30, step: 1, unit: "dientes" },
+            n_ring: { label: "Dientes de la corona (Zr)", val: 60, min: 36, max: 100, step: 2, unit: "dientes" },
             module: { label: "Módulo (m)", val: 0.002, min: 0.001, max: 0.005, step: 0.0005, unit: "m" }
         },
-        equation: `Z_r = Z_s + 2 Z_p \\quad \\text{(Condición geométrica de cierre de malla)}`,
-        velocity_eq: `\\frac{\\omega_s - \\omega_c}{\\omega_r - \\omega_c} = -\\frac{Z_r}{Z_s} \\quad \\implies \\quad i = \\frac{\\omega_s}{\\omega_c} = 1 + \\frac{Z_r}{Z_s} \\quad (\\text{con } \\omega_r = 0)`,
-        description: `Los engranajes planetarios o epicicloidales distribuyen la carga de torsión entre múltiples satélites simultáneos dispuestos simétricamente, logrando una densidad de potencia inigualable en un volumen cilíndrico coaxial compacto.
-La ecuación fundamental de Willis gobierna las relaciones cinemáticas relativas al portasatélites móvil. Fijando la corona exterior, se obtiene una alta reducción en el mismo sentido de giro; fijando el sol o el portasatélites se logran multiplicaciones o inversiones de marcha instantáneas.`,
-        historical_context: `Descubierto en el mecanismo helenístico de Anticitera (~150 a.C.) para modelar la anomalía lunar, fue reinventado por James Watt en su mecanismo 'sol y planeta' para eludir la patente del cigüeñal de Pickard en 1781.`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>Z</mi><mi>r</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>s</mi></msub><mo>+</mo><mn>2</mn><msub><mi>Z</mi><mi>p</mi></msub>
+                <mspace width="1em"/>
+                <mtext>(condición de cierre coaxial)</mtext>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mfrac>
+                    <mrow><msub><mi>ω</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow>
+                    <mrow><msub><mi>ω</mi><mi>r</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow>
+                </mfrac>
+                <mo>=</mo>
+                <mo>−</mo><mfrac><msub><mi>Z</mi><mi>r</mi></msub><msub><mi>Z</mi><mi>s</mi></msub></mfrac>
+                <mspace width="1em"/>
+                <mo>⇒</mo>
+                <mspace width="1em"/>
+                <mfrac><msub><mi>ω</mi><mi>s</mi></msub><msub><mi>ω</mi><mi>c</mi></msub></mfrac>
+                <mo>=</mo>
+                <mn>1</mn><mo>+</mo><mfrac><msub><mi>Z</mi><mi>r</mi></msub><msub><mi>Z</mi><mi>s</mi></msub></mfrac>
+                <mspace width="0.6em"/>
+                <mtext>(con </mtext><msub><mi>ω</mi><mi>r</mi></msub><mo>=</mo><mn>0</mn><mtext>)</mtext>
+            </math>`,
+        description: `Reparte el par entre varios satélites dispuestos simétricamente alrededor del eje central, logrando altas relaciones de reducción en un volumen coaxial compacto. La relación de Willis vincula las velocidades angulares del sol (<em>ω<sub>s</sub></em>), el portasatélites (<em>ω<sub>c</sub></em>) y la corona (<em>ω<sub>r</sub></em>). En el simulador se modela la corona fija (<em>ω<sub>r</sub></em> = 0).`,
+        historical_context: `Presente en el mecanismo helenístico de Anticitera (ca. 150 a.C.) para modelar la anomalía lunar y utilizado por James Watt en 1781 como alternativa cinemática al cigüeñal patentado por Pickard.`,
         industrial_uses: [
-            "Transmisiones automáticas vehiculares y trenes híbridos tipo e-CVT (Toyota Prius).",
-            "Cajas reductoras de turbinas eólicas y reductores de propulsión de buques.",
-            "Articulaciones de brazos robóticos industriales (reductores cicloidales y armónicos).",
-            "Mandos finales de tracción sobre orugas en excavadoras de minería."
+            "Transmisiones automáticas vehiculares y divisores de potencia híbridos.",
+            "Multiplicadoras de aerogeneradores y reductores navales.",
+            "Reductores coaxiales en articulaciones de robots industriales.",
+            "Mandos finales de tracción en maquinaria vial y minera."
         ]
     },
 
     "peaucellier": {
         id: "peaucellier",
         name: "Inversor de Peaucellier-Lipkin",
-        subtitle: "La primera solución matemática rigurosa para trazar una línea recta exacta",
-        family: "Mecanismos de Línea Recta (Straight-Line Linkages)",
+        subtitle: "Generación de línea recta matemáticamente exacta mediante pasadores",
+        family: "Mecanismos de línea recta",
         dof: 1,
-        input_type: "oscillating_rotation",
-        output_type: "oscillating_linear",
+        motion_category: "rot_to_line",
+        input_label: "Rotación oscilante",
+        output_label: "Traslación rectilínea exacta",
         params: {
-            a: { label: "Manivela y Base (a)", val: 0.10, min: 0.05, max: 0.20, step: 0.01, unit: "m" },
-            b: { label: "Brazos Largos (b)", val: 0.30, min: 0.15, max: 0.45, step: 0.01, unit: "m" },
-            c: { label: "Rombo Articulado (c)", val: 0.10, min: 0.05, max: 0.20, step: 0.01, unit: "m" }
+            a: { label: "Manivela y base (a)", val: 0.10, min: 0.05, max: 0.20, step: 0.01, unit: "m" },
+            b: { label: "Brazos largos (b)", val: 0.28, min: 0.15, max: 0.45, step: 0.01, unit: "m" },
+            c: { label: "Lado del rombo (c)", val: 0.14, min: 0.05, max: 0.22, step: 0.01, unit: "m" }
         },
-        equation: `\\| \\mathbf{P} - \\mathbf{O} \\| \\cdot \\| \\mathbf{A} - \\mathbf{O} \\| = b^2 - c^2 = k^2 \\quad (\\text{Inversión Geométrica})`,
-        velocity_eq: `x_P = \\frac{b^2 - c^2}{2a} = \\text{Constante} \\quad (\\forall \\theta)`,
-        description: `Durante casi un siglo, los mayores matemáticos e ingenieros del mundo (incluido James Watt) creyeron que era imposible transformar rotación en línea recta exacta utilizando únicamente pares de revolución (juntas de pasador sin correderas deslizantes).
-En 1864, el oficial de artillería francés Charles Peaucellier demostró que mediante un rombo articulado de lados $c$ acoplado a dos brazos largos de longitud $b$ anclados a un polo $O$, se obtiene una transformación de inversión en el plano: el producto de distancias $OA \\cdot OP = b^2 - c^2 = \\text{cte}$. 
-Al obligar al punto $A$ a describir un círculo que pasa por el polo $O$ (mediante una manivela de radio $a$ con centro a distancia $a$), la inversa de un círculo que pasa por el polo es **una línea recta matemáticamente rigurosa**.`,
-        historical_context: `Presentado en 1864 y redescubierto de forma independiente por el estudiante ruso Yom Tov Lipman Lipkin en 1870. Cuando Lord Kelvin conoció el modelo físico, exclamó que era 'la cosa más hermosa que jamás había visto en su vida'.`,
+        equation_html: `
+            <math display="block">
+                <mo>‖</mo><mi mathvariant="bold">P</mi><mo>−</mo><mi mathvariant="bold">O</mi><mo>‖</mo>
+                <mo>·</mo>
+                <mo>‖</mo><mi mathvariant="bold">A</mi><mo>−</mo><mi mathvariant="bold">O</mi><mo>‖</mo>
+                <mo>=</mo>
+                <msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup>
+                <mo>=</mo><msup><mi>k</mi><mn>2</mn></msup>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <msub><mi>x</mi><mi>P</mi></msub>
+                <mo>=</mo>
+                <mfrac><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac>
+                <mo>=</mo><mtext>constante</mtext>
+            </math>`,
+        description: `Utiliza la transformación geométrica de inversión circular en el plano mediante un rombo articulado de lado <em>c</em> y dos brazos largos <em>b</em> anclados al polo <em>O</em>. Como el punto <em>A</em> recorre una circunferencia que pasa por <em>O</em>, su inverso <em>P</em> describe una <strong>recta matemáticamente exacta</strong> empleando únicamente pares de revolución (sin guías prismáticas).`,
+        historical_context: `Concebido por el oficial francés Charles-Nicolas Peaucellier en 1864 y redescubierto de forma independiente por Yom Tov Lipkin en 1870, resolviendo un problema abierto desde el siglo XVIII.`,
         industrial_uses: [
-            "Guías lineales de máquinas herramientas sin fricción de corredera.",
-            "Mecanismos de émbolo de alta presión para motores y bombas libres de desgaste lateral.",
-            "Aparatos de dibujo de planos de precisión y pantógrafos de inversión.",
-            "Instrumentos de metrología dimensional y bancadas ópticas."
+            "Guías lineales articuladas sin correderas deslizantes.",
+            "Bancadas ópticas e instrumentos de metrología de baja fricción.",
+            "Mecanismos históricos de guiado de vástagos en máquinas de vapor y bombas."
         ]
     },
 
     "chebyshev": {
         id: "chebyshev",
-        name: "Línea Recta de Chebyshev",
-        subtitle: "Aproximación cinemática óptima con error minimax uniforme",
-        family: "Mecanismos de Línea Recta (Straight-Line Linkages)",
+        name: "Línea recta de Chebyshev",
+        subtitle: "Aproximación rectilínea minimax en cuatro barras cruzado",
+        family: "Mecanismos de línea recta",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "continuous_linear",
+        motion_category: "rot_to_line",
+        input_label: "Rotación continua",
+        output_label: "Traslación rectilínea aproximada",
         params: {
-            a: { label: "Factor de Escala (a)", val: 0.10, min: 0.04, max: 0.25, step: 0.01, unit: "m" }
+            a: { label: "Factor de escala (a)", val: 0.10, min: 0.04, max: 0.25, step: 0.01, unit: "m" }
         },
-        equation: `r_1 = 2a, \\quad r_2 = a, \\quad r_3 = 2.5a, \\quad r_4 = 2.5a, \\quad cp = 1.25a`,
-        velocity_eq: `\\max |y(x) - y_0| \\le 0.0008 a \\quad \\text{en el tramo central}`,
-        description: `El matemático ruso Pafnuty Chebyshev diseñó este eslabonamiento de cuatro barras cruzado para aproximar una traslación horizontal recta con una desviación prácticamente imperceptible.
-Las proporciones canónicas $(2a : a : 2.5a : 2.5a)$ sitúan el punto trazador exactamente en el centro del acoplador. Durante la carrera media, la trayectoria describe una recta casi matemáticamente perfecta, minimizando el error máximo absoluto conforme a la teoría de aproximación minimax que inmortalizó los polinomios de Chebyshev.`,
-        historical_context: `Desarrollado hacia 1850 como alternativa de bajísima fricción al paralelogramo de Watt en locomotoras de vapor rusas. Chebyshev construyó decenas de modelos cinemáticos de madera y latón que se conservan en el Museo Politécnico de Moscú.`,
+        equation_html: `
+            <math display="block">
+                <msub><mi>r</mi><mn>1</mn></msub><mo>=</mo><mn>2</mn><mi>a</mi><mo>,</mo><mspace width="0.8em"/>
+                <msub><mi>r</mi><mn>2</mn></msub><mo>=</mo><mi>a</mi><mo>,</mo><mspace width="0.8em"/>
+                <msub><mi>r</mi><mn>3</mn></msub><mo>=</mo><msub><mi>r</mi><mn>4</mn></msub><mo>=</mo><mn>2.5</mn><mi>a</mi><mo>,</mo><mspace width="0.8em"/>
+                <mi>c</mi><mi>p</mi><mo>=</mo><mn>1.25</mn><mi>a</mi>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>max</mi><mo>|</mo><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mn>1.5</mn><mi>a</mi><mo>|</mo>
+                <mo>≤</mo><mn>0.0008</mn><mi>a</mi>
+                <mspace width="1em"/>
+                <mtext>(tramo central útil)</mtext>
+            </math>`,
+        description: `Eslabonamiento de cuatro barras en configuración cruzada diseñado por Pafnuty Chebyshev para aproximar una recta horizontal con desviación acotada en el tramo central. Con solo 4 eslabones —frente a los 7 móviles del inversor de Peaucellier— consigue un error lateral muy reducido en su zona de trabajo, ilustrando el compromiso entre exactitud teórica y simplicidad constructiva.`,
+        historical_context: `Estudiado por Chebyshev hacia 1850 dentro de sus trabajos sobre aproximación uniforme de funciones, que dieron origen a los polinomios que llevan su nombre.`,
         industrial_uses: [
-            "Mecanismos de marcha para robots caminantes de extremidades articuladas ('Chebyshev Walking Machine').",
-            "Guías de suspensión trasera automotriz independientes.",
-            "Mesas elevadoras y plataformas de transporte de paneles solares.",
-            "Manipuladores mecánicos de posicionamiento horizontal."
+            "Mecanismos de marcha articulada en robots caminantes.",
+            "Guiado lateral en suspensiones traseras y plataformas elevadoras.",
+            "Manipuladores planos de posicionamiento rectilíneo con bajo número de piezas."
         ]
     },
 
     "pantograph": {
         id: "pantograph",
-        name: "Pantógrafo Articulado",
-        subtitle: "Escalado, reproducción y mapeo homotético de curvas continuas",
-        family: "Mecanismos de Copia y Escalado",
+        name: "Pantógrafo articulado",
+        subtitle: "Copia y escalado homotético de trayectorias en el plano",
+        family: "Copia y escalado",
         dof: 2,
-        input_type: "complex_path",
-        output_type: "complex_path",
+        motion_category: "path_to_path",
+        input_label: "Trayectoria 2D",
+        output_label: "Trayectoria escalada",
         params: {
-            L1: { label: "Longitud Brazo Corto (L1)", val: 0.20, min: 0.10, max: 0.40, step: 0.02, unit: "m" },
-            L2: { label: "Longitud Extensión (L2)", val: 0.40, min: 0.15, max: 0.60, step: 0.02, unit: "m" }
+            L1: { label: "Brazo corto (L₁)", val: 0.20, min: 0.10, max: 0.40, step: 0.02, unit: "m" },
+            L2: { label: "Extensión (L₂)", val: 0.40, min: 0.15, max: 0.60, step: 0.02, unit: "m" }
         },
-        equation: `\\mathbf{r}_{out} = k \\cdot \\mathbf{r}_{in}, \\quad k = \\frac{L_1 + L_2}{L_1} > 1`,
-        velocity_eq: `\\mathbf{v}_{out} = k \\cdot \\mathbf{v}_{in}, \\quad \\mathbf{a}_{out} = k \\cdot \\mathbf{a}_{in}`,
-        description: `El pantógrafo es un mecanismo de paralelogramo articulado fundado en el principio geométrico de la homotecia. 
-Al fijar un polo central $O$, cualquier trayectoria bidimensional descrita por el punto trazador de entrada $D_{in}$ es replicada exactamente en el punto de salida $C_{out}$, escalada por el factor geométrico constante $k = (L_1 + L_2) / L_1$, preservando rigurosamente todos los ángulos, proporciones y similitud formal.`,
-        historical_context: `Inventado por el astrónomo jesuita Christoph Scheiner en 1603 para duplicar dibujos y esquemas a diferente escala, fue el instrumento supremo de cartógrafos, arquitectos y grabadores durante tres siglos antes de la fotocopia y el diseño asistido por computadora (CAD).`,
+        equation_html: `
+            <math display="block">
+                <msub><mi mathvariant="bold">r</mi><mtext>out</mtext></msub>
+                <mo>=</mo>
+                <mi>k</mi><mo>·</mo><msub><mi mathvariant="bold">r</mi><mtext>in</mtext></msub>
+                <mo>,</mo><mspace width="1em"/>
+                <mi>k</mi><mo>=</mo>
+                <mfrac><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>+</mo><msub><mi>L</mi><mn>2</mn></msub></mrow><msub><mi>L</mi><mn>1</mn></msub></mfrac>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <msub><mi mathvariant="bold">v</mi><mtext>out</mtext></msub><mo>=</mo><mi>k</mi><mo>·</mo><msub><mi mathvariant="bold">v</mi><mtext>in</mtext></msub>
+                <mo>,</mo><mspace width="1em"/>
+                <msub><mi mathvariant="bold">a</mi><mtext>out</mtext></msub><mo>=</mo><mi>k</mi><mo>·</mo><msub><mi mathvariant="bold">a</mi><mtext>in</mtext></msub>
+            </math>`,
+        description: `Cadena de paralelogramo articulado de dos grados de libertad basada en una homotecia con centro en el polo fijo <em>O</em>. Cualquier curva plana recorrida por el punto de entrada <em>D<sub>in</sub></em> se reproduce exactamente en el punto de salida <em>C<sub>out</sub></em> escalada por el factor constante <em>k</em> = (<em>L</em><sub>1</sub> + <em>L</em><sub>2</sub>) / <em>L</em><sub>1</sub>, conservando ángulos y semejanza geométrica.`,
+        historical_context: `Inventado por Christoph Scheiner en 1603 para copiar y escalar planos y grabados. Fue de uso habitual en cartografía, ingeniería y grabado mecánico durante más de tres siglos.`,
         industrial_uses: [
-            "Máquinas grabadoras de pantógrafo para troqueles, punzones y tipografía de precisión.",
-            "Pantógrafos ferroviarios colectores de corriente eléctrica en catenarias de trenes.",
-            "Brazos articulados de lámparas de quirófano y microscopios quirúrgicos.",
-            "Mecanismos de copiado de esculturas y fresadoras mecánicas manuales."
+            "Grabadoras mecánicas por pantógrafo para punzones, matrices y placas.",
+            "Colectores de corriente ferroviarios en contacto con catenaria.",
+            "Brazos articulados balanceados en equipos médicos e industriales.",
+            "Fresadoras copiadoras manuales."
         ]
     },
 
     "cam_follower": {
         id: "cam_follower",
-        name: "Leva Radial con Seguidor",
-        subtitle: "Síntesis directa de cualquier ley cinemática arbitraria de elevación y reposo",
-        family: "Mecanismos de Contacto Superior (Higher Pairs)",
+        name: "Leva radial con seguidor",
+        subtitle: "Ley de alzada armónica mediante par cinemático superior",
+        family: "Contacto superior",
         dof: 1,
-        input_type: "continuous_rotation",
-        output_type: "oscillating_linear",
+        motion_category: "rot_to_rec",
+        input_label: "Rotación continua",
+        output_label: "Traslación alternativa",
         params: {
-            base_radius: { label: "Radio Base de Leva (Rb)", val: 0.10, min: 0.05, max: 0.20, step: 0.01, unit: "m" },
-            lift: { label: "Alzada Máxima (h)", val: 0.05, min: 0.01, max: 0.10, step: 0.005, unit: "m" },
-            roller_radius: { label: "Radio del Rodillo (Rr)", val: 0.02, min: 0.01, max: 0.05, step: 0.005, unit: "m" }
+            base_radius: { label: "Radio base (Rb)", val: 0.10, min: 0.05, max: 0.20, step: 0.01, unit: "m" },
+            lift: { label: "Alzada máxima (h)", val: 0.05, min: 0.01, max: 0.10, step: 0.005, unit: "m" },
+            roller_radius: { label: "Radio del rodillo (Rr)", val: 0.02, min: 0.01, max: 0.05, step: 0.005, unit: "m" }
         },
-        equation: `r(\\theta) = R_b + R_r + s(\\theta), \\quad s(\\theta) = \\frac{h}{2}\\left(1 - \\cos\\theta\\right) \\quad (\\text{Perfil Armónico Simple})`,
-        velocity_eq: `\\tan\\phi = \\frac{1}{r} \\frac{dr}{d\\theta} \\quad (\\phi = \\text{Ángulo de Presión} \\le 30^\\circ)`,
-        description: `Las levas son el mecanismo de mayor flexibilidad cinemática: permiten programar prácticamente cualquier función de posición $s(\\theta)$, incluyendo pausas prolongadas (*dwells*), rampas de aceleración cicloidales o polinómicas (polinomios 4-5-6-7) diseñadas para anular el tirón (*jerk*, derivada de la aceleración) y prevenir el despegue del seguidor.
-El ángulo de presión $\\phi$ entre la normal a la superficie de la leva y la dirección del movimiento del seguidor debe mantenerse estrictamente por debajo de $30^\\circ$ para evitar el atascamiento por flexión en los bujes.`,
-        historical_context: `Empleadas empíricamente en martinetes medievales y órganos mecánicos autómatas, su diseño científico moderno nació con los estudios cinemáticos de cam-design para los árboles de levas de motores aeronáuticos a principios del siglo XX.`,
+        equation_html: `
+            <math display="block">
+                <mi>r</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><msub><mi>R</mi><mi>b</mi></msub><mo>+</mo><msub><mi>R</mi><mi>r</mi></msub><mo>+</mo><mi>s</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+                <mo>,</mo><mspace width="1em"/>
+                <mi>s</mi><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo>
+                <mfrac><mi>h</mi><mn>2</mn></mfrac><mo>(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mi>θ</mi><mo>)</mo>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mi>tan</mi><mi>φ</mi>
+                <mo>=</mo>
+                <mfrac><mn>1</mn><mi>r</mi></mfrac>
+                <mfrac><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac>
+                <mspace width="1em"/>
+                <mtext>(criterio usual: </mtext><mo>|</mo><mi>φ</mi><mo>|</mo><mo>≤</mo><mn>30</mn><mo>°</mo><mtext>)</mtext>
+            </math>`,
+        description: `Permite prescribir directamente una ley de desplazamiento <em>s</em>(<em>θ</em>) arbitraria, incluyendo pausas (<em>dwells</em>) y perfiles cicloidales o polinómicos que controlan la aceleración y el tirón (<em>jerk</em>). El ángulo de presión <em>φ</em> entre la normal al perfil y el eje del seguidor debe mantenerse habitualmente por debajo de 30° para evitar acuñamiento en las guías.`,
+        historical_context: `Empleadas desde la Edad Media en martinetes hidráulicos y autómatas, su análisis matemático moderno se consolidó en el siglo XX con el diseño de árboles de levas de alta velocidad.`,
         industrial_uses: [
-            "Árboles de levas de distribución de válvulas de admisión y escape en motores.",
-            "Tornos automáticos mecánicos monohusillo (tornos tipo suizo / Index).",
-            "Máquinas tejedoras Jacquard y trenzadoras de alambre de alta cadencia.",
-            "Bombas mecánicas de inyección de combustible Diésel common-rail."
+            "Árboles de levas de distribución de válvulas en motores alternativos.",
+            "Tornos automáticos mecánicos monohusillo.",
+            "Máquinas textiles, envasadoras y alimentadores sincronizados.",
+            "Bombas mecánicas de inyección y dosificación."
         ]
     },
 
     "ratchet": {
         id: "ratchet",
-        name: "Trinquete y Uñeta",
-        subtitle: "Avance discreto paso a paso con bloqueo mecánico unidireccional irrecuperable",
-        family: "Mecanismos Intermitentes y de Retención",
+        name: "Trinquete y uñeta",
+        subtitle: "Avance angular discreto con retención unidireccional",
+        family: "Mecanismos intermitentes",
         dof: 1,
-        input_type: "oscillating_rotation",
-        output_type: "intermittent_rotation",
+        motion_category: "rot_to_int",
+        input_label: "Rotación oscilante",
+        output_label: "Rotación intermitente",
         params: {
-            teeth: { label: "Cantidad de Dientes (Z)", val: 12, min: 6, max: 36, step: 1, unit: "dientes" },
-            radius: { label: "Radio Exterior (R)", val: 0.10, min: 0.05, max: 0.25, step: 0.01, unit: "m" }
+            teeth: { label: "Cantidad de dientes (Z)", val: 12, min: 6, max: 36, step: 1, unit: "dientes" },
+            radius: { label: "Radio exterior (R)", val: 0.10, min: 0.05, max: 0.25, step: 0.01, unit: "m" }
         },
-        equation: `\\Delta\\theta = \\frac{2\\pi}{Z} = \\frac{360^\\circ}{Z} \\quad (\\text{Paso angular mínimo discretizado})`,
-        velocity_eq: `\\theta_{k+1} = \\theta_k + \\Delta\\theta \\quad (\\text{Avance monótono irreversible})`,
-        description: `El mecanismo de trinquete consta de una rueda con dientes asimétricos inclinados (diente de sierra) y una o más uñetas articuladas cargadas por resorte o gravedad.
-Cuando la palanca motriz oscila en sentido directo, la uñeta empuja el flanco recto del diente, induciendo un giro discreto proporcional al número de dientes. En el retroceso, la uñeta resbala sobre la rampa oblicua sin transmitir movimiento, mientras una segunda uñeta fija de retención impide el retorno por carga antagónica.`,
-        historical_context: `Utilizado desde la antigüedad clásica en cabrestantes marítimos para anclas y gatos de elevación, fue fundamental para el desarrollo del escape de áncora en la relojería mecánica de precisión del siglo XVII.`,
+        equation_html: `
+            <math display="block">
+                <mi>Δ</mi><mi>θ</mi>
+                <mo>=</mo>
+                <mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>Z</mi></mfrac>
+                <mo>=</mo>
+                <mfrac><mrow><mn>360</mn><mo>°</mo></mrow><mi>Z</mi></mfrac>
+                <mspace width="1em"/>
+                <mtext>(paso angular mínimo)</mtext>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>=</mo>
+                <msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>Δ</mi><mi>θ</mi>
+                <mspace width="1em"/>
+                <mtext>(avance unidireccional bloqueado)</mtext>
+            </math>`,
+        description: `Combina una rueda con dientes asimétricos (diente de sierra) y una uñeta articulada. En la carrera directa, la uñeta empuja el flanco recto y produce un avance angular discreto; en el retroceso, desliza sobre el flanco inclinado mientras el trinquete de retención impide el giro inverso bajo carga.`,
+        historical_context: `Utilizado desde la antigüedad en cabrestantes, gatos de izaje y maquinaria de elevación, y como base estructural de los escapes mecánicos en relojería.`,
         industrial_uses: [
-            "Llaves de tubo crique (cricket) y herramientas de apriete dinamométrico.",
-            "Cabrestantes, malacates y guinches de izaje de seguridad portuaria.",
-            "Frenos de estacionamiento automotriz (palanca de freno de mano).",
-            "Mecanismos de alimentación paso a paso de cintas transportadoras e impresoras térmicas."
+            "Llaves crique y herramientas manuales de apriete.",
+            "Cabrestantes, malacates y guinches de retención mecánica.",
+            "Frenos de estacionamiento y tensores mecánicos.",
+            "Alimentadores paso a paso en máquinas de manufactura."
         ]
     }
 };
 
 export const MOTION_TRANSFORM_MATRIX = [
     {
-        input: "Rotación Continua",
-        output: "Traslación Alternativa",
+        input: "Rotación continua",
+        output: "Traslación alternativa",
         mechanisms: ["slider_crank", "scotch_yoke", "cam_follower"],
-        note: "La biela-manivela produce armónicos secundarios; el yugo escocés entrega armónico simple puro; la leva permite curvas personalizadas con dwell."
+        note: "La biela-manivela introduce armónicos secundarios; el yugo escocés entrega armónico simple puro; la leva permite programar perfiles con reposo."
     },
     {
-        input: "Rotación Continua",
-        output: "Rotación Oscilante",
+        input: "Rotación continua",
+        output: "Rotación oscilante",
         mechanisms: ["four_bar"],
-        note: "La configuración manivela-balancín (Grashof tipo 1) convierte rotación continua completa en oscilación angular de amplitud definida."
+        note: "La inversión manivela-balancín (Grashof) transforma giro completo en oscilación acotada con ángulo de transmisión verificable."
     },
     {
-        input: "Rotación Continua",
-        output: "Rotación Intermitente",
+        input: "Rotación continua / oscilante",
+        output: "Rotación intermitente",
         mechanisms: ["geneva", "ratchet"],
-        note: "La cruz de Malta indexa con bloqueo cinemático suave; el trinquete avanza paso a paso de manera unidireccional."
+        note: "La cruz de Malta indexa con entrada tangencial y bloqueo por collarín; el trinquete avanza paso a paso con retención unidireccional."
     },
     {
-        input: "Rotación Continua",
-        output: "Rotación Continua (Distinta Relación)",
+        input: "Rotación continua",
+        output: "Rotación continua (otra relación)",
         mechanisms: ["gears", "planetary"],
-        note: "Los engranajes rectos invierten el sentido de giro con relación fija; los epicicloidales entregan reducciones colosales coaxiales."
+        note: "El par recto invierte el sentido con ejes paralelos; el tren epicicloidal entrega relaciones elevadas en disposición coaxial."
     },
     {
-        input: "Rotación Continua / Oscilante",
-        output: "Traslación Rectilínea Pura",
+        input: "Rotación continua / oscilante",
+        output: "Traslación rectilínea",
         mechanisms: ["peaucellier", "chebyshev"],
-        note: "Peaucellier produce una línea recta matemática rigurosa; Chebyshev proporciona una aproximación minimax óptima."
+        note: "Peaucellier-Lipkin genera una recta exacta mediante inversión circular; Chebyshev logra una aproximación minimax con menos eslabones."
     },
     {
-        input: "Trayectoria 2D Arbitraria",
-        output: "Trayectoria Homotética Escalada",
+        input: "Trayectoria 2D arbitraria",
+        output: "Trayectoria homotética escalada",
         mechanisms: ["pantograph"],
-        note: "Multiplica o reduce cualquier curva conservando la similitud geométrica absoluta."
+        note: "Reproduce cualquier curva plana multiplicada por un factor geométrico constante preservando semejanza."
     }
 ];
