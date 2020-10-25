@@ -1581,6 +1581,14 @@ class AtlasApp {
     }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    window.atlasApp = new AtlasApp();
-});
+function bootAtlasApp() {
+    if (!window.atlasApp) {
+        window.atlasApp = new AtlasApp();
+    }
+}
+
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', bootAtlasApp);
+} else {
+    bootAtlasApp();
+}
