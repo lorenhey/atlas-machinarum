@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas_machinarum"
+version = "0.1.0"
+description = "A computational atlas of mechanisms and motion."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Loren" }
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics"
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pydantic",
+    "fastapi",
+    "uvicorn",
+    "typer",
+    "rich",
+    "pyyaml",
+]
+
+[project.urls]
+Homepage = "https://lorenhey.github.io/atlas-machinarum/"
+Repository = "https://github.com/lorenhey/atlas-machinarum"
+
+[project.scripts]
+atlas-machinarum = "atlas_machinarum.cli.main:app"
+
+[tool.setuptools.packages.find]
+include = ["atlas_machinarum*"]
+
+[tool.setuptools.package-data]
+atlas_machinarum = ["web/static/*.html", "web/static/css/*.css", "web/static/js/*.js"]

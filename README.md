@@ -1,64 +1,60 @@
 # ATLAS MACHINARUM
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-38bdf8?style=for-the-badge&logo=github)](https://lorenhey.github.io/atlas-machinarum/)
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=for-the-badge&logo=python)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-000000?style=flat-square)](https://lorenhey.github.io/atlas-machinarum/)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-003d7a?style=flat-square)](https://www.python.org/)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-454545?style=flat-square)](LICENSE)
 
 > *"Un mecanismo es una forma bastante elaborada de persuadir a un movimiento para que se convierta en otro."*
 
-**Atlas Machinarum** es un atlas computacional de mecanismos planos, eslabonamientos cinemáticos, levas y transmisiones dentadas. No es una galería de animaciones pre-renderizadas: es una biblioteca analítica, paramétrica y matemáticamente rigurosa para definir, simular, diagnosticar y sintetizar cadenas cinemáticas en tiempo real.
+**Atlas Machinarum** es un atlas computacional de mecanismos planos, eslabonamientos cinemáticos, levas y transmisiones dentadas. No es una galería de animaciones pre-renderizadas: es una biblioteca analítica, paramétrica y matemáticamente rigurosa para definir, simular, diagnosticar y comparar cadenas cinemáticas en tiempo real.
 
-Accedé a la aplicación interactiva en vivo: **[lorenhey.github.io/atlas-machinarum](https://lorenhey.github.io/atlas-machinarum/)**
-
----
-
-## 1. Filosofía y Enfoque
-
-El proyecto aborda dos interrogantes cardinales de la ingeniería mecánica:
-1. **Problema Directo**: Dado un mecanismo con una geometría y restricciones determinadas, ¿cuál es exactamente el movimiento, trayectoria, velocidad y aceleración que produce?
-2. **Problema Inverso (Síntesis)**: Dado un requerimiento cinemático deseado (por ejemplo, transformar rotación continua en indexado intermitente o traslación rectilínea pura), ¿qué familias de mecanismos son capaces de generarlo y cuáles son sus márgenes de transmisión?
-
-Atlas Machinarum separa el **solucionador matemático analítico** de la **definición del mecanismo**, implementando soluciones vectoriales cerradas (ecuaciones de lazo en el plano complejo, método de Freudenstein, criterio de Grashof, inversión geométrica de Peaucellier y relaciones de Willis para trenes epicicloidales).
+Aplicación web en vivo: **[lorenhey.github.io/atlas-machinarum](https://lorenhey.github.io/atlas-machinarum/)**
 
 ---
 
-## 2. Catálogo de Mecanismos Implementados
+## 1. Filosofía y enfoque
 
-| Mecanismo | Familia Cinemática | GDL | Entrada | Salida | Ecuación / Principio Fundamental |
+El proyecto aborda dos interrogantes de la ingeniería mecánica:
+
+1. **Problema directo**: dado un mecanismo con una geometría y restricciones determinadas, ¿cuál es exactamente el movimiento, trayectoria y velocidad que produce?
+2. **Problema inverso (síntesis)**: dado un requerimiento cinemático deseado (por ejemplo, transformar rotación continua en indexado intermitente o traslación rectilínea), ¿qué familias de mecanismos pueden generarlo y cuáles son sus márgenes de transmisión?
+
+Atlas Machinarum separa el **solucionador matemático analítico** de la **definición del mecanismo**, implementando soluciones vectoriales cerradas (ecuaciones de lazo en el plano complejo, criterio de Grashof, inversión geométrica de Peaucellier y relaciones de Willis para trenes epicicloidales).
+
+---
+
+## 2. Catálogo de mecanismos implementados
+
+| Mecanismo | Familia cinemática | GDL | Entrada | Salida | Ecuación / principio fundamental |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| **Biela-Manivela** | Eslabonamientos Planos | 1 | Rotación continua | Traslación alternativa | $x_B = R\cos\theta + \sqrt{L^2 - (E - R\sin\theta)^2}$ |
-| **Cuatro Barras (4R)** | Eslabonamientos Planos | 1 | Rotación continua | Rotación oscilante | Teorema de Grashof ($s+l \le p+q$), Lazo vectorial |
-| **Yugo Escocés** | Corredera y Ranura | 1 | Rotación continua | Traslación alternativa | Movimiento armónico simple puro ($0\%$ distorsión) |
-| **Cruz de Malta (Geneva)** | Mecanismos Intermitentes | 1 | Rotación continua | Rotación intermitente | Entrada tangencial ortogonal ($\alpha = \frac{\pi}{2} - \frac{\pi}{N}$) y dwell |
-| **Par de Engranajes** | Transmisiones Dentadas | 1 | Rotación continua | Rotación continua | Ley fundamental del engrane, relación $i = -n_1/n_2$ |
-| **Tren Epicicloidal** | Transmisiones Dentadas | 1 | Rotación continua | Rotación continua | Ecuación de Willis: $\frac{\omega_s - \omega_c}{\omega_r - \omega_c} = -\frac{Z_r}{Z_s}$ |
-| **Inversor Peaucellier** | Línea Recta Exacta | 1 | Rotación oscilante | Traslación rectilínea | Inversión circular: $OA \cdot OP = b^2 - c^2 = \text{cte}$ |
-| **Chebyshev** | Línea Recta Aproximada | 1 | Rotación continua | Traslación continua | Eslabones $2a : a : 2.5a : 2.5a$, error minimax |
-| **Pantógrafo** | Copia y Escalado | 2 | Trayectoria 2D | Trayectoria escalada | Homotecia geométrica: $k = (L_1 + L_2) / L_1$ |
-| **Leva con Seguidor** | Contacto Superior | 1 | Rotación continua | Traslación alternativa | Perfil armónico simple, control de ángulo de presión $\phi$ |
-| **Trinquete y Uñeta** | Intermitente / Retención | 1 | Rotación oscilante | Rotación discreta | Avance angular discretizado $\Delta\theta = 2\pi / Z$ con antirretorno |
+| **Biela-manivela** | Eslabonamientos planos | 1 | Rotación continua | Traslación alternativa | $x_B = R\cos\theta + \sqrt{L^2 - (E - R\sin\theta)^2}$ |
+| **Cuatro barras (4R)** | Eslabonamientos planos | 1 | Rotación continua | Rotación oscilante | Ley de Grashof ($s+l \le p+q$), lazo vectorial |
+| **Yugo escocés** | Corredera y ranura | 1 | Rotación continua | Traslación alternativa | Movimiento armónico simple puro (THD 0 %) |
+| **Cruz de Malta (Geneva)** | Mecanismos intermitentes | 1 | Rotación continua | Rotación intermitente | Entrada tangencial ($\alpha = \frac{\pi}{2} - \frac{\pi}{N}$) y reposo bloqueado |
+| **Par de engranajes** | Transmisiones dentadas | 1 | Rotación continua | Rotación continua | Ley fundamental del engrane, relación $i = -n_2/n_1$ |
+| **Tren epicicloidal** | Transmisiones dentadas | 1 | Rotación continua | Rotación continua | Ecuación de Willis: $\frac{\omega_s - \omega_c}{\omega_r - \omega_c} = -\frac{Z_r}{Z_s}$ |
+| **Inversor Peaucellier** | Línea recta exacta | 1 | Rotación oscilante | Traslación rectilínea | Inversión circular: $OA \cdot OP = b^2 - c^2 = \text{cte}$ |
+| **Chebyshev** | Línea recta aproximada | 1 | Rotación continua | Traslación continua | Proporción $2a : a : 2.5a : 2.5a$, error minimax |
+| **Pantógrafo** | Copia y escalado | 2 | Trayectoria 2D | Trayectoria escalada | Homotecia geométrica: $k = (L_1 + L_2) / L_1$ |
+| **Leva con seguidor** | Contacto superior | 1 | Rotación continua | Traslación alternativa | Perfil armónico simple, control de ángulo de presión $\phi$ |
+| **Trinquete y uñeta** | Mecanismos intermitentes | 1 | Rotación oscilante | Rotación intermitente | Avance angular discretizado $\Delta\theta = 2\pi / Z$ con antirretorno |
 
 ---
 
-## 3. Características de la Plataforma Web (GitHub Pages)
+## 3. Interfaz web (GitHub Pages y servidor local)
 
-- **Motor Cinemático Nativamente en Cliente (JavaScript ES6)**: Ejecución analítica a 60 FPS sin necesidad de servidores o backend Python.
-- **Renderizador CAD de Alta Precisión**:
-  - Cuadrícula milimétrica con zoom y paneo continuo interactivo (rueda de mouse y arrastre).
-  - Trazado de trayectorias (curvas acopladoras) con gradiente temporal.
-  - Vectores de velocidad tangencial en tiempo real.
-  - Identificación visual de bancadas fijas ($\unicode{x25BD}$) y pares de revolución.
-- **Sliders Paramétricos Reactivos**: Modificación en vivo de longitudes, excentricidades, radios y número de dientes con recomputación instantánea.
-- **Modo Comparación (Overlay)**: Congelamiento de una curva testigo para contrastar el efecto de variaciones geométricas sobre la trayectoria y el ángulo de transmisión.
-- **Tratado Teórico con KaTeX**: Ecuaciones cinemáticas completas, deducción analítica y contexto historiográfico.
-- **Matriz de Síntesis**: Navegación interactiva por tipo de transformación cinemática.
-- **Exportación de Datos**:
-  - Trayectoria tabular en CSV para análisis numérico externo.
-  - Esquema vectorial en SVG para CAD/Inkscape.
+La interfaz está escrita en HTML, CSS y JavaScript ES6 puros, **sin frameworks ni recursos externos por CDN**:
+
+- **Motor cinemático en cliente**: evaluación analítica en tiempo real sobre HTML5 Canvas sin depender de un backend remoto.
+- **Plano técnico interactivo**: cuadrícula ortogonal de 50 mm, ejes coordenados, barra de escala física dinámica en milímetros, paneo con arrastre, zoom con rueda, pausa con barra espaciadora y capas activables (traza, vectores de velocidad, cotas y cuadrícula).
+- **Tema Sistema / Oscuro / Claro**: selector integrado en cabecera con **Sistema** como opción por defecto (`prefers-color-scheme`) y paletas clásicas en blanco y negro adaptadas tanto al documento como al lienzo 2D y a la exportación SVG.
+- **Filtro por transformación cinemática y parámetros SI**: filtrado directo por tipo de movimiento en el panel lateral, controles numéricos y deslizadores sincronizados con restablecimiento de valores base, y tabla de lecturas cinemáticas en vivo con detección de singularidades.
+- **Curva testigo y exportación**: superposición de una trayectoria de referencia en trazo discontinuo para comparar variaciones geométricas, exportación de puntos a CSV y exportación vectorial en SVG.
+- **Tratado analítico en MathML nativo**: ecuaciones renderizadas directamente por el navegador sin bibliotecas externas, matriz interactiva de síntesis, notas historiográficas y referencia de la API en Python.
 
 ---
 
-## 4. Uso de la Biblioteca en Python
+## 4. Uso de la biblioteca en Python
 
 ### Instalación local
 
@@ -74,24 +70,23 @@ pip install -e .
 import numpy as np
 from atlas_machinarum.library import FourBar
 
-# Instanciar cuadrilátero articulado:
-# bancada=0.20 m, manivela=0.05 m, acoplador=0.15 m, balancín=0.15 m
+# Longitudes en metros (SI)
 fb = FourBar(ground=0.20, crank=0.05, coupler=0.15, rocker=0.15, cp_length=0.10, cp_angle=0.5)
 
-# Clasificación según el Teorema de Grashof
+# Clasificación según la ley de Grashof
 print("Tipo cinemático:", fb.grashof_condition())
 # Salida: CRANK_ROCKER
 
-# Resolver estado cinemático para un ángulo de entrada theta2 = pi/4 (45°)
+# Resolver estado cinemático para theta2 = pi/4 (45°)
 state = fb.solve(theta2=np.pi / 4)
 
-print("Coordenadas articulación A (manivela):", state.points["A"])
-print("Coordenadas articulación B (balancín):", state.points["B"])
+print("Coordenadas articulación A:", state.points["A"])
+print("Coordenadas articulación B:", state.points["B"])
 print("Coordenadas punto acoplador P:", state.points["P"])
 print("Ángulo de transmisión (rad):", state.metrics["transmission_angle"])
 ```
 
-### Interfaz por Línea de Comandos (CLI)
+### Interfaz por línea de comandos (CLI)
 
 ```bash
 # Listar los mecanismos disponibles
@@ -101,7 +96,7 @@ atlas-machinarum list
 atlas-machinarum serve --port 8000
 ```
 
-### Ejecución de Pruebas
+### Ejecución de pruebas
 
 ```bash
 pytest
@@ -109,6 +104,9 @@ pytest
 
 ---
 
-## 5. Licencia
+## 5. Licencia y dominio público
 
-Distribuido bajo licencia MIT. Ver archivo [LICENSE](LICENSE) para más información.
+Todo el contenido original de este repositorio —código fuente Python, interfaz web estática (HTML, CSS, JavaScript), pruebas, esquemas, cuadernos y documentación— está dedicado al **dominio público** bajo **[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)**. Consultá el texto legal completo en [LICENSE](LICENSE).
+
+- **Obra original**: dedicada íntegramente a CC0 1.0 Universal (`CC0-1.0`), sin restricciones de copyright ni activos de terceros embebidos o cargados desde CDN en la aplicación web.
+- **Dependencias externas**: las bibliotecas de terceros instaladas por separado mediante `pip` (`numpy`, `scipy`, `pydantic`, `fastapi`, `uvicorn`, `typer`, `rich`, `pyyaml`, `pytest`) y las acciones de GitHub Actions en `.github/workflows/` conservan sus respectivas licencias originales.
