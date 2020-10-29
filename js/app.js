@@ -1,59 +1,221 @@
 /**
- * ATLAS MACHINARUM — Aplicación interactiva y plano cinemático 2D
- * HTML5 Canvas puro, sin dependencias externas.
- * Dedicado al dominio público (CC0 1.0 Universal).
+ * ATLAS MACHINARUM — Aplicación interactiva y plano cinemático 2D / Interactive 2D Kinematic Workbench
+ * HTML5 Canvas puro, sin dependencias externas / Pure HTML5 Canvas, zero external dependencies.
+ * Dominio público / Public domain (CC0 1.0 Universal).
  */
 
 import { KinematicsEngine } from './kinematics.js';
-import { MECHANISM_CATALOG, MOTION_FILTERS, MOTION_TRANSFORM_MATRIX } from './theory.js';
+import { getMechanismCatalog, getMotionFilters, getMotionTransformMatrix } from './theory.js';
 
 const THEME_STORAGE_KEY = 'atlas-theme-pref';
+const LANG_STORAGE_KEY = 'atlas-lang';
+
+const UI_TEXT = {
+    es: {
+        pageTitle: 'ATLAS MACHINARUM — Atlas computacional de mecanismos y cinemática plana',
+        brandSubtitle: 'Atlas computacional de mecanismos planos y cinemática analítica',
+        langGroupAria: 'Idioma',
+        langLabel: 'Idioma:',
+        themeGroupAria: 'Tema visual',
+        themeLabel: 'Tema:',
+        themeSystem: 'Sistema',
+        themeDark: 'Oscuro',
+        themeLight: 'Claro',
+        repoLink: 'Repositorio (GitHub)',
+        navAria: 'Secciones principales',
+        tabWorkbench: 'Laboratorio',
+        tabTheory: 'Tratado y ecuaciones',
+        tabMatrix: 'Matriz de síntesis',
+        tabHistory: 'Historiografía',
+        tabApi: 'API Python',
+        workbenchAria: 'Laboratorio cinemático',
+        legendSelection: 'Selección de mecanismo',
+        labelFilter: 'Filtrar por transformación',
+        labelActiveMech: 'Mecanismo activo',
+        metaFamily: 'Familia',
+        metaMobility: 'Movilidad',
+        metaTransform: 'Transformación',
+        dofUnit: 'GDL',
+        mechCountSingular: '1 mecanismo',
+        mechCountPlural: (n) => `${n} mecanismos`,
+        legendParams: 'Parámetros geométricos (SI)',
+        btnResetParams: 'Restablecer valores base',
+        legendMetrics: 'Lecturas cinemáticas',
+        legendExport: 'Comparación y exportación',
+        btnPinOverlay: 'Fijar curva testigo',
+        btnClearOverlay: 'Quitar curva testigo',
+        overlayActivePrefix: 'Testigo activo:',
+        btnExportCSV: 'Exportar CSV',
+        btnExportSVG: 'Exportar SVG',
+        chkTrajectory: 'Traza',
+        chkVelocities: 'Velocidades',
+        chkLabels: 'Cotas y nodos',
+        chkGrid: 'Cuadrícula',
+        btnResetView: 'Centrar vista',
+        toolbarHint: 'Arrastre: desplazar · Rueda: zoom · Espacio: pausa',
+        canvasAria: 'Plano cinemático bidimensional',
+        btnPlayPause: 'Pausar',
+        btnPlayResume: 'Reanudar',
+        btnPlayTitle: 'Pausar o reanudar (Espacio)',
+        btnResetAngleTitle: 'Llevar ángulo de entrada a 0°',
+        scrubLabel: 'Entrada θ:',
+        speedLabel: 'Velocidad:',
+        theoryAria: 'Tratado y ecuaciones',
+        theoryTocAria: 'Índice del tratado',
+        theoryTocTitle: 'Índice de mecanismos',
+        theoryOpenBtn: 'Abrir en laboratorio',
+        theoryEquations: 'Ecuaciones cinemáticas',
+        theoryHistory: 'Contexto histórico',
+        theoryUses: 'Aplicaciones',
+        matrixAria: 'Matriz de síntesis de movimiento',
+        matrixColInput: 'Entrada',
+        matrixColOutput: 'Salida',
+        matrixColMechs: 'Mecanismos en el atlas',
+        matrixColNote: 'Criterio de selección',
+        historyAria: 'Historiografía de la cinemática',
+        apiAria: 'Documentación de la API en Python',
+        singularityTitle: 'Singularidad / fuera de dominio',
+        legendActive: 'Activa:',
+        legendReference: 'Testigo:',
+        canvasNodes: {
+            pin: 'Perno',
+            driver: 'Conductor',
+            wheel: 'Cruz',
+            center: 'Eje central',
+            planet: 'Satélite',
+            input: 'Entrada',
+            output: 'Salida',
+            shaft: 'Árbol',
+            axis: 'Eje',
+            lever: 'Palanca'
+        }
+    },
+    en: {
+        pageTitle: 'ATLAS MACHINARUM — Computational Atlas of Planar Mechanisms & Kinematics',
+        brandSubtitle: 'Computational atlas of planar mechanisms and analytical kinematics',
+        langGroupAria: 'Language',
+        langLabel: 'Language:',
+        themeGroupAria: 'Color theme',
+        themeLabel: 'Theme:',
+        themeSystem: 'System',
+        themeDark: 'Dark',
+        themeLight: 'Light',
+        repoLink: 'Repository (GitHub)',
+        navAria: 'Primary sections',
+        tabWorkbench: 'Workbench',
+        tabTheory: 'Treatise & Equations',
+        tabMatrix: 'Synthesis Matrix',
+        tabHistory: 'Historiography',
+        tabApi: 'Python API',
+        workbenchAria: 'Kinematic workbench',
+        legendSelection: 'Mechanism selection',
+        labelFilter: 'Filter by motion transform',
+        labelActiveMech: 'Active mechanism',
+        metaFamily: 'Family',
+        metaMobility: 'Mobility',
+        metaTransform: 'Transformation',
+        dofUnit: 'DOF',
+        mechCountSingular: '1 mechanism',
+        mechCountPlural: (n) => `${n} mechanisms`,
+        legendParams: 'Geometric parameters (SI)',
+        btnResetParams: 'Reset defaults',
+        legendMetrics: 'Kinematic readouts',
+        legendExport: 'Comparison & export',
+        btnPinOverlay: 'Pin reference curve',
+        btnClearOverlay: 'Clear reference curve',
+        overlayActivePrefix: 'Reference active:',
+        btnExportCSV: 'Export CSV',
+        btnExportSVG: 'Export SVG',
+        chkTrajectory: 'Trace',
+        chkVelocities: 'Velocities',
+        chkLabels: 'Dimensions & nodes',
+        chkGrid: 'Grid',
+        btnResetView: 'Center view',
+        toolbarHint: 'Drag: pan · Wheel: zoom · Space: pause',
+        canvasAria: 'Two-dimensional kinematic plane',
+        btnPlayPause: 'Pause',
+        btnPlayResume: 'Resume',
+        btnPlayTitle: 'Pause or resume (Space)',
+        btnResetAngleTitle: 'Reset input angle to 0°',
+        scrubLabel: 'Input θ:',
+        speedLabel: 'Speed:',
+        theoryAria: 'Treatise and equations',
+        theoryTocAria: 'Treatise index',
+        theoryTocTitle: 'Mechanism index',
+        theoryOpenBtn: 'Open in workbench',
+        theoryEquations: 'Kinematic equations',
+        theoryHistory: 'Historical context',
+        theoryUses: 'Applications',
+        matrixAria: 'Motion synthesis matrix',
+        matrixColInput: 'Input',
+        matrixColOutput: 'Output',
+        matrixColMechs: 'Mechanisms in atlas',
+        matrixColNote: 'Selection criterion',
+        historyAria: 'Historiography of kinematics',
+        apiAria: 'Python API documentation',
+        singularityTitle: 'Singularity / out of domain',
+        legendActive: 'Active:',
+        legendReference: 'Reference:',
+        canvasNodes: {
+            pin: 'Pin',
+            driver: 'Driver',
+            wheel: 'Wheel',
+            center: 'Center',
+            planet: 'Planet',
+            input: 'Input',
+            output: 'Output',
+            shaft: 'Shaft',
+            axis: 'Shaft',
+            lever: 'Lever'
+        }
+    }
+};
 
 const METRIC_SPEC = {
-    stroke_pos: { label: 'Posición corredera (x_B)', unit: 'm', digits: 4 },
-    rod_angle_deg: { label: 'Ángulo de biela (φ)', unit: '°', digits: 2 },
-    slider_velocity: { label: 'Velocidad corredera (v_B)', unit: 'm/s', digits: 4 },
-    grashof: { label: 'Condición geométrica', type: 'text' },
-    transmission_angle_deg: { label: 'Ángulo de transmisión (μ)', unit: '°', digits: 2 },
-    transmission_quality: { label: 'Calidad de transmisión', type: 'status', flagKey: 'transmission_ok' },
-    grashof_type: { label: 'Clasificación Grashof', type: 'text' },
-    coupler_angle_deg: { label: 'Ángulo del acoplador (θ₃)', unit: '°', digits: 2 },
-    displacement: { label: 'Desplazamiento (x)', unit: 'm', digits: 4 },
-    velocity: { label: 'Velocidad (v)', unit: 'm/s', digits: 4 },
-    acceleration: { label: 'Aceleración (a)', unit: 'm/s²', digits: 4 },
-    harmonic_purity: { label: 'Perfil armónico', type: 'text' },
-    engaged: { label: 'Estado del ciclo', type: 'text' },
-    driven_angle_deg: { label: 'Ángulo conducido', unit: '°', digits: 2 },
-    crank_radius: { label: 'Radio manivela (R₂)', unit: 'm', digits: 4 },
-    wheel_radius: { label: 'Radio cruz (R₃)', unit: 'm', digits: 4 },
-    dwell_ratio: { label: 'Fracción de reposo', type: 'text' },
-    gear_ratio: { label: 'Relación de transmisión', type: 'text' },
-    center_distance: { label: 'Distancia entre centros', unit: 'm', digits: 4 },
-    pitch_r1: { label: 'Radio primitivo r₁', unit: 'm', digits: 4 },
-    pitch_r2: { label: 'Radio primitivo r₂', unit: 'm', digits: 4 },
-    type: { label: 'Configuración', type: 'text' },
-    ratio_carrier: { label: 'Relación ω_c / ω_s', unit: '', digits: 4 },
-    carrier_angle_deg: { label: 'Ángulo portasatélites', unit: '°', digits: 2 },
-    planet_spin_deg: { label: 'Giro del satélite', unit: '°', digits: 2 },
-    reduction: { label: 'Reducción (sol : brazo)', type: 'text' },
-    mesh_closure: { label: 'Cierre de malla', type: 'status', flagKey: 'mesh_ok' },
-    line_x: { label: 'Abscisa trazador (x_P)', unit: 'm', digits: 5 },
-    theoretical_x: { label: 'Recta teórica k²/(2a)', unit: 'm', digits: 5 },
-    error_straightness: { label: 'Desviación de rectitud', unit: 'm', digits: 6 },
-    potency: { label: 'Potencia de inversión (k²)', unit: 'm²', digits: 4 },
-    vertical_pos: { label: 'Ordenada trazador (y_P)', unit: 'm', digits: 4 },
-    straightness_plane_height: { label: 'Plano teórico (1.5 a)', unit: 'm', digits: 4 },
-    deviation: { label: 'Desviación vertical', unit: 'm', digits: 5 },
-    scale_ratio: { label: 'Factor de escala (k)', type: 'text' },
-    input_pos: { label: 'Entrada D_in (x, y)', type: 'point', unit: 'm' },
-    output_pos: { label: 'Salida C_out (x, y)', type: 'point', unit: 'm' },
-    lift_mm: { label: 'Alzada instantánea (s)', unit: 'mm', digits: 2 },
-    pressure_angle_deg: { label: 'Ángulo de presión (φ)', unit: '°', digits: 2 },
-    roller_height: { label: 'Altura centro rodillo', unit: 'm', digits: 4 },
-    teeth_count: { label: 'Número de dientes (Z)', unit: '', digits: 0 },
-    pitch_angle_deg: { label: 'Paso angular (Δθ)', unit: '°', digits: 2 },
-    phase: { label: 'Fase del trinquete', type: 'text' },
-    direction: { label: 'Sentido', type: 'text' }
+    stroke_pos: { label: { es: 'Posición corredera (x_B)', en: 'Slider position (x_B)' }, unit: 'm', digits: 4 },
+    rod_angle_deg: { label: { es: 'Ángulo de biela (φ)', en: 'Connecting rod angle (φ)' }, unit: '°', digits: 2 },
+    slider_velocity: { label: { es: 'Velocidad corredera (v_B)', en: 'Slider velocity (v_B)' }, unit: 'm/s', digits: 4 },
+    grashof: { label: { es: 'Condición geométrica', en: 'Geometric condition' }, type: 'text' },
+    transmission_angle_deg: { label: { es: 'Ángulo de transmisión (μ)', en: 'Transmission angle (μ)' }, unit: '°', digits: 2 },
+    transmission_quality: { label: { es: 'Calidad de transmisión', en: 'Transmission quality' }, type: 'status', flagKey: 'transmission_ok' },
+    grashof_type: { label: { es: 'Clasificación Grashof', en: 'Grashof classification' }, type: 'text' },
+    coupler_angle_deg: { label: { es: 'Ángulo del acoplador (θ₃)', en: 'Coupler angle (θ₃)' }, unit: '°', digits: 2 },
+    displacement: { label: { es: 'Desplazamiento (x)', en: 'Displacement (x)' }, unit: 'm', digits: 4 },
+    velocity: { label: { es: 'Velocidad (v)', en: 'Velocity (v)' }, unit: 'm/s', digits: 4 },
+    acceleration: { label: { es: 'Aceleración (a)', en: 'Acceleration (a)' }, unit: 'm/s²', digits: 4 },
+    harmonic_purity: { label: { es: 'Perfil armónico', en: 'Harmonic profile' }, type: 'text' },
+    engaged: { label: { es: 'Estado del ciclo', en: 'Cycle state' }, type: 'text' },
+    driven_angle_deg: { label: { es: 'Ángulo conducido', en: 'Driven angle' }, unit: '°', digits: 2 },
+    crank_radius: { label: { es: 'Radio manivela (R₂)', en: 'Crank radius (R₂)' }, unit: 'm', digits: 4 },
+    wheel_radius: { label: { es: 'Radio cruz (R₃)', en: 'Wheel radius (R₃)' }, unit: 'm', digits: 4 },
+    dwell_ratio: { label: { es: 'Fracción de reposo', en: 'Dwell fraction' }, type: 'text' },
+    gear_ratio: { label: { es: 'Relación de transmisión', en: 'Gear ratio' }, type: 'text' },
+    center_distance: { label: { es: 'Distancia entre centros', en: 'Center distance' }, unit: 'm', digits: 4 },
+    pitch_r1: { label: { es: 'Radio primitivo r₁', en: 'Pitch radius r₁' }, unit: 'm', digits: 4 },
+    pitch_r2: { label: { es: 'Radio primitivo r₂', en: 'Pitch radius r₂' }, unit: 'm', digits: 4 },
+    type: { label: { es: 'Configuración', en: 'Configuration' }, type: 'text' },
+    ratio_carrier: { label: { es: 'Relación ω_c / ω_s', en: 'Ratio ω_c / ω_s' }, unit: '', digits: 4 },
+    carrier_angle_deg: { label: { es: 'Ángulo portasatélites', en: 'Carrier angle' }, unit: '°', digits: 2 },
+    planet_spin_deg: { label: { es: 'Giro del satélite', en: 'Planet spin' }, unit: '°', digits: 2 },
+    reduction: { label: { es: 'Reducción (sol : brazo)', en: 'Reduction (sun : carrier)' }, type: 'text' },
+    mesh_closure: { label: { es: 'Cierre de malla', en: 'Mesh closure' }, type: 'status', flagKey: 'mesh_ok' },
+    line_x: { label: { es: 'Abscisa trazador (x_P)', en: 'Tracer x-coord (x_P)' }, unit: 'm', digits: 5 },
+    theoretical_x: { label: { es: 'Recta teórica k²/(2a)', en: 'Theoretical line k²/(2a)' }, unit: 'm', digits: 5 },
+    error_straightness: { label: { es: 'Desviación de rectitud', en: 'Straightness error' }, unit: 'm', digits: 6 },
+    potency: { label: { es: 'Potencia de inversión (k²)', en: 'Inversion power (k²)' }, unit: 'm²', digits: 4 },
+    vertical_pos: { label: { es: 'Ordenada trazador (y_P)', en: 'Tracer y-coord (y_P)' }, unit: 'm', digits: 4 },
+    straightness_plane_height: { label: { es: 'Plano teórico (1.5 a)', en: 'Theoretical plane (1.5 a)' }, unit: 'm', digits: 4 },
+    deviation: { label: { es: 'Desviación vertical', en: 'Vertical deviation' }, unit: 'm', digits: 5 },
+    scale_ratio: { label: { es: 'Factor de escala (k)', en: 'Scale factor (k)' }, type: 'text' },
+    input_pos: { label: { es: 'Entrada D_in (x, y)', en: 'Input D_in (x, y)' }, type: 'point', unit: 'm' },
+    output_pos: { label: { es: 'Salida C_out (x, y)', en: 'Output C_out (x, y)' }, type: 'point', unit: 'm' },
+    lift_mm: { label: { es: 'Alzada instantánea (s)', en: 'Instantaneous lift (s)' }, unit: 'mm', digits: 2 },
+    pressure_angle_deg: { label: { es: 'Ángulo de presión (φ)', en: 'Pressure angle (φ)' }, unit: '°', digits: 2 },
+    roller_height: { label: { es: 'Altura centro rodillo', en: 'Roller center height' }, unit: 'm', digits: 4 },
+    teeth_count: { label: { es: 'Número de dientes (Z)', en: 'Tooth count (Z)' }, unit: '', digits: 0 },
+    pitch_angle_deg: { label: { es: 'Paso angular (Δθ)', en: 'Angular pitch (Δθ)' }, unit: '°', digits: 2 },
+    phase: { label: { es: 'Fase del trinquete', en: 'Ratchet phase' }, type: 'text' },
+    direction: { label: { es: 'Sentido', en: 'Direction' }, type: 'text' }
 };
 
 const HIDDEN_METRIC_KEYS = new Set([
@@ -93,9 +255,11 @@ class AtlasApp {
 
         this.trajectory = [];
         this.overlayTrajectory = null;
+        this.overlayMechId = null;
         this.overlayMechName = null;
         this.lastState = null;
 
+        this.lang = this.readSavedLang();
         this.themePref = this.readSavedThemePref();
         this.systemMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -103,12 +267,121 @@ class AtlasApp {
         this.initDOM();
         this.initEvents();
         this.loadMechanism(this.currentMechId);
-        this.renderTheoryTab();
-        this.renderMatrixTab();
+        this.applyLang(this.lang, false);
         this.resizeCanvas();
 
         this.lastTime = performance.now();
         requestAnimationFrame(this.animate.bind(this));
+    }
+
+    /* ==================== IDIOMA / LANGUAGE: ES / EN ==================== */
+
+    readSavedLang() {
+        try {
+            const saved = localStorage.getItem(LANG_STORAGE_KEY);
+            if (saved === 'es' || saved === 'en') {
+                return saved;
+            }
+        } catch (e) {}
+        return 'es';
+    }
+
+    t() {
+        return UI_TEXT[this.lang] || UI_TEXT.es;
+    }
+
+    getCatalog() {
+        return getMechanismCatalog(this.lang);
+    }
+
+    getMotionFilters() {
+        return getMotionFilters(this.lang);
+    }
+
+    getTransformMatrix() {
+        return getMotionTransformMatrix(this.lang);
+    }
+
+    applyLang(lang, persist = true) {
+        this.lang = lang === 'en' ? 'en' : 'es';
+        if (persist) {
+            try {
+                localStorage.setItem(LANG_STORAGE_KEY, this.lang);
+            } catch (e) {}
+        }
+
+        document.documentElement.lang = this.lang;
+        document.documentElement.setAttribute('data-lang', this.lang);
+
+        const strings = this.t();
+        document.title = strings.pageTitle;
+
+        document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+            const active = btn.getAttribute('data-lang-choice') === this.lang;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (typeof strings[key] === 'string') {
+                el.textContent = strings[key];
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-title');
+            if (typeof strings[key] === 'string') {
+                el.setAttribute('title', strings[key]);
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria');
+            if (typeof strings[key] === 'string') {
+                el.setAttribute('aria-label', strings[key]);
+            }
+        });
+
+        const btnPlay = document.getElementById('btnPlay');
+        if (btnPlay) {
+            btnPlay.textContent = this.playing ? strings.btnPlayPause : strings.btnPlayResume;
+        }
+
+        this.initDOM();
+        this.updateMechanismMeta();
+        this.renderParamsUI();
+        this.updateOverlayUI();
+        this.renderTheoryTab();
+        this.renderMatrixTab();
+        if (document.getElementById('tab-workbench').classList.contains('active')) {
+            this.renderCanvas();
+        }
+    }
+
+    updateMechanismMeta() {
+        const data = this.getCatalog()[this.currentMechId];
+        if (!data) return;
+        const strings = this.t();
+        document.getElementById('mechMetaFamily').textContent = data.family;
+        document.getElementById('mechMetaDof').textContent = `${data.dof} ${strings.dofUnit}`;
+        document.getElementById('mechMetaMotion').textContent = `${data.input_label} → ${data.output_label}`;
+    }
+
+    updateOverlayUI() {
+        const btn = document.getElementById('btnSnapshotOverlay');
+        const status = document.getElementById('overlayStatus');
+        const strings = this.t();
+        if (this.overlayTrajectory && this.overlayMechId) {
+            const cat = this.getCatalog();
+            this.overlayMechName = (cat[this.overlayMechId] && cat[this.overlayMechId].name) || this.overlayMechId;
+            btn.classList.add('is-active');
+            btn.textContent = strings.btnClearOverlay;
+            status.textContent = `${strings.overlayActivePrefix} ${this.overlayMechName}`;
+        } else {
+            btn.classList.remove('is-active');
+            btn.textContent = strings.btnPinOverlay;
+            status.textContent = '';
+        }
     }
 
     /* ==================== TEMA: SISTEMA / OSCURO / CLARO ==================== */
@@ -224,7 +497,7 @@ class AtlasApp {
     initDOM() {
         const filterSelect = document.getElementById('motionFilter');
         filterSelect.innerHTML = '';
-        MOTION_FILTERS.forEach((f) => {
+        this.getMotionFilters().forEach((f) => {
             const opt = document.createElement('option');
             opt.value = f.id;
             opt.textContent = f.label;
@@ -238,15 +511,16 @@ class AtlasApp {
     populateMechanismSelector() {
         const select = document.getElementById('mechSelector');
         select.innerHTML = '';
+        const strings = this.t();
 
-        const filteredEntries = Object.values(MECHANISM_CATALOG).filter((m) => (
+        const filteredEntries = Object.values(this.getCatalog()).filter((m) => (
             this.currentMotionFilter === 'all' || m.motion_category === this.currentMotionFilter
         ));
 
         const countEl = document.getElementById('motionFilterCount');
         countEl.textContent = filteredEntries.length === 1
-            ? '1 mecanismo'
-            : `${filteredEntries.length} mecanismos`;
+            ? strings.mechCountSingular
+            : strings.mechCountPlural(filteredEntries.length);
 
         const families = {};
         filteredEntries.forEach((m) => {
@@ -277,6 +551,13 @@ class AtlasApp {
     initEvents() {
         window.addEventListener('resize', () => this.resizeCanvas());
 
+        // Selector de idioma ES / EN
+        document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.applyLang(btn.getAttribute('data-lang-choice'), true);
+            });
+        });
+
         // Selector de tema Sistema / Oscuro / Claro
         document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -304,7 +585,8 @@ class AtlasApp {
         const btnPlay = document.getElementById('btnPlay');
         const togglePlay = () => {
             this.playing = !this.playing;
-            btnPlay.textContent = this.playing ? 'Pausar' : 'Reanudar';
+            const strings = this.t();
+            btnPlay.textContent = this.playing ? strings.btnPlayPause : strings.btnPlayResume;
         };
         btnPlay.addEventListener('click', togglePlay);
 
@@ -358,23 +640,17 @@ class AtlasApp {
             this.autoScale();
         });
 
-        // Curva testigo (overlay)
+        // Curva testigo / Reference overlay
         document.getElementById('btnSnapshotOverlay').addEventListener('click', () => {
-            const btn = document.getElementById('btnSnapshotOverlay');
-            const status = document.getElementById('overlayStatus');
             if (this.overlayTrajectory) {
                 this.overlayTrajectory = null;
+                this.overlayMechId = null;
                 this.overlayMechName = null;
-                btn.classList.remove('is-active');
-                btn.textContent = 'Fijar curva testigo';
-                status.textContent = '';
             } else {
                 this.overlayTrajectory = [...this.trajectory];
-                this.overlayMechName = MECHANISM_CATALOG[this.currentMechId].name;
-                btn.classList.add('is-active');
-                btn.textContent = 'Quitar curva testigo';
-                status.textContent = `Testigo activo: ${this.overlayMechName}`;
+                this.overlayMechId = this.currentMechId;
             }
+            this.updateOverlayUI();
         });
 
         // Exportación
@@ -460,9 +736,10 @@ class AtlasApp {
     }
 
     loadMechanism(mechId) {
-        if (!MECHANISM_CATALOG[mechId]) return;
+        const catalog = this.getCatalog();
+        if (!catalog[mechId]) return;
         this.currentMechId = mechId;
-        const data = MECHANISM_CATALOG[mechId];
+        const data = catalog[mechId];
 
         this.params = {};
         for (const [key, p] of Object.entries(data.params)) {
@@ -479,9 +756,7 @@ class AtlasApp {
             select.value = mechId;
         }
 
-        document.getElementById('mechMetaFamily').textContent = data.family;
-        document.getElementById('mechMetaDof').textContent = `${data.dof} GDL`;
-        document.getElementById('mechMetaMotion').textContent = `${data.input_label} → ${data.output_label}`;
+        this.updateMechanismMeta();
 
         this.renderParamsUI();
         this.recomputeTrajectory();
@@ -494,7 +769,7 @@ class AtlasApp {
     renderParamsUI() {
         const container = document.getElementById('paramsContainer');
         container.innerHTML = '';
-        const data = MECHANISM_CATALOG[this.currentMechId];
+        const data = this.getCatalog()[this.currentMechId];
 
         for (const [key, p] of Object.entries(data.params)) {
             const group = document.createElement('div');
@@ -561,7 +836,7 @@ class AtlasApp {
 
     recomputeTrajectory() {
         try {
-            this.trajectory = KinematicsEngine.generateTrajectory(this.currentMechId, this.params, 180);
+            this.trajectory = KinematicsEngine.generateTrajectory(this.currentMechId, this.params, 180, this.lang);
         } catch (e) {
             this.trajectory = [];
         }
@@ -627,7 +902,7 @@ class AtlasApp {
 
         let currentState = null;
         try {
-            currentState = KinematicsEngine.solve(this.currentMechId, this.params, this.angle);
+            currentState = KinematicsEngine.solve(this.currentMechId, this.params, this.angle, this.lang);
             this.lastState = currentState;
             this.renderMetrics(currentState.metrics);
         } catch (err) {
@@ -733,8 +1008,10 @@ class AtlasApp {
         ctx.moveTo(x, y);
         ctx.lineTo(x + 22, y);
         ctx.stroke();
+        const strings = this.t();
+        const catalog = this.getCatalog();
         ctx.fillStyle = pal.label;
-        ctx.fillText(`Activa: ${MECHANISM_CATALOG[this.currentMechId].name}`, x + 28, y + 4);
+        ctx.fillText(`${strings.legendActive} ${catalog[this.currentMechId].name}`, x + 28, y + 4);
 
         ctx.strokeStyle = pal.overlay;
         ctx.setLineDash([5, 4]);
@@ -744,7 +1021,7 @@ class AtlasApp {
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = pal.overlay;
-        ctx.fillText(`Testigo: ${this.overlayMechName}`, x + 28, y + 22);
+        ctx.fillText(`${strings.legendReference} ${this.overlayMechName}`, x + 28, y + 22);
         ctx.restore();
     }
 
@@ -786,6 +1063,7 @@ class AtlasApp {
 
     drawMechanism(state, cx, cy, pal) {
         const pts = state.points;
+        const nodes = this.t().canvasNodes;
         const toScreen = (p) => [cx + p[0] * this.scale, cy - p[1] * this.scale];
 
         switch (this.currentMechId) {
@@ -852,7 +1130,7 @@ class AtlasApp {
                 this.drawYokeFrame(sTop, sBottom, sCenter, pal);
                 this.drawLink(sO, sA, pal.linkPrimary, 4);
                 this.drawGroundPivot(sO[0], sO[1], 'O', pal);
-                this.drawJoint(sA[0], sA[1], 'Perno', pal);
+                this.drawJoint(sA[0], sA[1], nodes.pin, pal);
 
                 if (this.showVelocities && state.vectors && state.vectors.vYoke) {
                     const vx = state.vectors.vYoke[0] * this.scale * 0.4;
@@ -874,8 +1152,8 @@ class AtlasApp {
                     pal
                 );
                 this.drawGenevaDriver(sO2[0], sO2[1], sPin, state.metrics.crank_radius * this.scale, pal);
-                this.drawGroundPivot(sO2[0], sO2[1], 'Conductor', pal);
-                this.drawGroundPivot(sO3[0], sO3[1], 'Cruz', pal);
+                this.drawGroundPivot(sO2[0], sO2[1], nodes.driver, pal);
+                this.drawGroundPivot(sO3[0], sO3[1], nodes.wheel, pal);
                 break;
             }
 
@@ -903,8 +1181,8 @@ class AtlasApp {
                 this.drawLink(sCenter, sCarrier, pal.linkTertiary, 5);
                 this.drawGear(sCenter[0], sCenter[1], rSun, this.params.n_sun, this.angle, pal.linkPrimary, pal);
                 this.drawGear(sCarrier[0], sCarrier[1], rPlanet, this.params.n_planet, state.metrics.planet_spin_deg * Math.PI / 180, pal.linkSecondary, pal);
-                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje central', pal);
-                this.drawJoint(sCarrier[0], sCarrier[1], 'Satélite', pal);
+                this.drawGroundPivot(sCenter[0], sCenter[1], nodes.center, pal);
+                this.drawJoint(sCarrier[0], sCarrier[1], nodes.planet, pal);
                 break;
             }
 
@@ -968,8 +1246,8 @@ class AtlasApp {
                 this.drawLink(sA, sC, pal.linkTertiary, 3.5);
 
                 this.drawGroundPivot(sO[0], sO[1], 'O', pal);
-                this.drawJoint(sDin[0], sDin[1], 'Entrada', pal);
-                this.drawTracerPoint(sCout[0], sCout[1], 'Salida', pal);
+                this.drawJoint(sDin[0], sDin[1], nodes.input, pal);
+                this.drawTracerPoint(sCout[0], sCout[1], nodes.output, pal);
                 break;
             }
 
@@ -979,7 +1257,7 @@ class AtlasApp {
 
                 this.drawCamProfile(sCam[0], sCam[1], this.params.base_radius * this.scale, this.params.lift * this.scale, this.angle, pal);
                 this.drawRollerFollower(sRoller[0], sRoller[1], this.params.roller_radius * this.scale, pal);
-                this.drawGroundPivot(sCam[0], sCam[1], 'Árbol', pal);
+                this.drawGroundPivot(sCam[0], sCam[1], nodes.shaft, pal);
                 break;
             }
 
@@ -992,8 +1270,8 @@ class AtlasApp {
                 this.drawRatchetWheel(sCenter[0], sCenter[1], this.params.radius * this.scale, this.params.teeth, wheelAngle, pal);
                 this.drawLink(sCenter, sLeverEnd, pal.linkPrimary, 4);
                 this.drawLink(sLeverEnd, sPawl, pal.linkSecondary, 3.5);
-                this.drawGroundPivot(sCenter[0], sCenter[1], 'Eje', pal);
-                this.drawJoint(sLeverEnd[0], sLeverEnd[1], 'Palanca', pal);
+                this.drawGroundPivot(sCenter[0], sCenter[1], nodes.axis, pal);
+                this.drawJoint(sLeverEnd[0], sLeverEnd[1], nodes.lever, pal);
                 break;
             }
         }
@@ -1202,7 +1480,7 @@ class AtlasApp {
         ctx.stroke();
 
         this.drawLink([cx, cy], sPin, pal.linkPrimary, 3.5);
-        this.drawJoint(sPin[0], sPin[1], 'Perno', pal);
+        this.drawJoint(sPin[0], sPin[1], this.t().canvasNodes.pin, pal);
         ctx.restore();
     }
 
@@ -1376,7 +1654,7 @@ class AtlasApp {
             const tr = document.createElement('tr');
             const th = document.createElement('th');
             th.scope = 'row';
-            th.textContent = spec.label;
+            th.textContent = typeof spec.label === 'object' ? (spec.label[this.lang] || spec.label.es) : spec.label;
 
             const td = document.createElement('td');
 
@@ -1413,7 +1691,7 @@ class AtlasApp {
         const box = document.createElement('div');
         box.className = 'singularity-notice';
         const title = document.createElement('strong');
-        title.textContent = 'Singularidad / fuera de dominio';
+        title.textContent = this.t().singularityTitle;
         const text = document.createElement('span');
         text.textContent = msg;
         box.appendChild(title);
@@ -1428,8 +1706,10 @@ class AtlasApp {
         const container = document.getElementById('theoryArticles');
         tocList.innerHTML = '';
         container.innerHTML = '';
+        const strings = this.t();
+        const catalog = this.getCatalog();
 
-        for (const [id, data] of Object.entries(MECHANISM_CATALOG)) {
+        for (const [id, data] of Object.entries(catalog)) {
             const li = document.createElement('li');
             const a = document.createElement('a');
             a.href = `#theory-${id}`;
@@ -1444,23 +1724,23 @@ class AtlasApp {
             section.innerHTML = `
                 <div class="mech-doc-head">
                     <h2>${data.name}</h2>
-                    <button type="button" class="btn-inline" data-load-mech="${id}">Abrir en laboratorio</button>
+                    <button type="button" class="btn-inline" data-load-mech="${id}">${strings.theoryOpenBtn}</button>
                 </div>
                 <p class="mech-doc-subtitle">${data.subtitle}</p>
                 <p class="mech-meta-line">
-                    <strong>Familia:</strong> ${data.family} ·
-                    <strong>Movilidad:</strong> ${data.dof} GDL ·
-                    <strong>Transformación:</strong> ${data.input_label} → ${data.output_label}
+                    <strong>${strings.metaFamily}:</strong> ${data.family} ·
+                    <strong>${strings.metaMobility}:</strong> ${data.dof} ${strings.dofUnit} ·
+                    <strong>${strings.metaTransform}:</strong> ${data.input_label} → ${data.output_label}
                 </p>
                 <p>${data.description}</p>
-                <h3>Ecuaciones cinemáticas</h3>
+                <h3>${strings.theoryEquations}</h3>
                 <div class="math-block">
                     ${data.equation_html}
                     ${data.velocity_html}
                 </div>
-                <h3>Contexto histórico</h3>
+                <h3>${strings.theoryHistory}</h3>
                 <p>${data.historical_context}</p>
-                <h3>Aplicaciones</h3>
+                <h3>${strings.theoryUses}</h3>
                 <ul>
                     ${data.industrial_uses.map((u) => `<li>${u}</li>`).join('')}
                 </ul>
@@ -1478,8 +1758,9 @@ class AtlasApp {
     renderMatrixTab() {
         const tbody = document.getElementById('matrixTableBody');
         tbody.innerHTML = '';
+        const catalog = this.getCatalog();
 
-        MOTION_TRANSFORM_MATRIX.forEach((row) => {
+        this.getTransformMatrix().forEach((row) => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td><strong>${row.input}</strong></td>
@@ -1487,7 +1768,7 @@ class AtlasApp {
                 <td>
                     <div class="mech-link-list">
                         ${row.mechanisms.map((mId) => {
-                            const m = MECHANISM_CATALOG[mId];
+                            const m = catalog[mId];
                             return `<button type="button" class="mech-load-btn" data-load-mech="${mId}">${m.name}</button>`;
                         }).join('')}
                     </div>

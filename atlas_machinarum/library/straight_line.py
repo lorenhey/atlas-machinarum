@@ -3,12 +3,12 @@ from ..core.mechanism import Mechanism, State
 
 class PeaucellierLipkin(Mechanism):
     """
-    Peaucellier-Lipkin Exact Straight-Line Mechanism.
-    
-    Parameters:
-    - a: length of the crank (and distance between ground pivots O and O')
-    - b: length of the long arms (OB and OC)
-    - c: length of the rhombus links (AB, BC, CP, PA)
+    Inversor de línea recta exacta de Peaucellier-Lipkin / Peaucellier-Lipkin Exact Straight-Line Mechanism.
+
+    Parámetros / Parameters (SI):
+    - a: longitud de la manivela y distancia entre apoyos O y O' / length of crank and distance between ground pivots O and O' [m]
+    - b: longitud de los brazos largos (OB y OC) / length of the long arms (OB and OC) [m]
+    - c: longitud de los lados del rombo (AB, BC, CP, PA) / length of the rhombus links (AB, BC, CP, PA) [m]
     """
     def __init__(self, a: float, b: float, c: float):
         super().__init__(a=a, b=b, c=c)

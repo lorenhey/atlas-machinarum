@@ -1,7 +1,8 @@
 /**
- * ATLAS MACHINARUM — Catálogo Técnico y Tratado Analítico
- * Ecuaciones nativas en MathML, parámetros SI y referencias históricas.
- * Dedicado al dominio público (CC0 1.0 Universal).
+ * ATLAS MACHINARUM — Catálogo Técnico y Tratado Analítico / Technical Catalog & Analytical Treatise
+ * Ecuaciones nativas en MathML, parámetros SI y referencias históricas (ES / EN).
+ * Native MathML equations, SI parameters, and historical references (ES / EN).
+ * Dominio público / Public domain (CC0 1.0 Universal).
  */
 
 export const MOTION_FILTERS = [
@@ -517,3 +518,408 @@ export const MOTION_TRANSFORM_MATRIX = [
         note: "Reproduce cualquier curva plana multiplicada por un factor geométrico constante preservando semejanza."
     }
 ];
+
+export const MOTION_FILTERS_EN = [
+    { id: "all", label: "All motions (11)" },
+    { id: "rot_to_rec", label: "Continuous rotation → Reciprocating translation" },
+    { id: "rot_to_osc", label: "Continuous rotation → Oscillating rotation" },
+    { id: "rot_to_int", label: "Rotation → Intermittent rotation" },
+    { id: "rot_to_rot", label: "Continuous rotation → Continuous rotation" },
+    { id: "rot_to_line", label: "Rotation → Straight line" },
+    { id: "path_to_path", label: "2D path → Scaled path" }
+];
+
+const MECHANISM_CATALOG_EN_OVERRIDES = {
+    "slider_crank": {
+        name: "Slider-crank",
+        subtitle: "Conversion of continuous rotation into reciprocating translation",
+        family: "Planar linkages",
+        input_label: "Continuous rotation",
+        output_label: "Reciprocating translation",
+        param_labels: {
+            crank: { label: "Crank radius (R)" },
+            rod: { label: "Connecting rod length (L)" },
+            offset: { label: "Offset (E)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <msub><mover><mi>x</mi><mo>˙</mo></mover><mi>B</mi></msub><mo>(</mo><mi>θ</mi><mo>)</mo>
+                <mo>=</mo>
+                <mo>−</mo><mi>R</mi><mi>ω</mi>
+                <mrow>
+                    <mo>(</mo>
+                    <mi>sin</mi><mi>θ</mi>
+                    <mo>+</mo>
+                    <mfrac>
+                        <mrow><mi>R</mi><mi>sin</mi><mo>(</mo><mn>2</mn><mi>θ</mi><mo>)</mo></mrow>
+                        <mrow><mn>2</mn><msqrt><msup><mi>L</mi><mn>2</mn></msup><mo>−</mo><msup><mi>R</mi><mn>2</mn></msup><msup><mi>sin</mi><mn>2</mn></msup><mi>θ</mi></msqrt></mrow>
+                    </mfrac>
+                    <mo>)</mo>
+                </mrow>
+                <mspace width="1em"/>
+                <mtext>(for </mtext><mi>E</mi><mo>=</mo><mn>0</mn><mtext>)</mtext>
+            </math>`,
+        description: `Converts continuous rotation of a crank into reciprocating straight-line translation of a slider. Because of the finite connecting rod length <em>L</em>, the motion law is not pure simple harmonic: even harmonics appear in the acceleration (secondary inertia forces) that govern dynamic balancing in engines and compressors. Full rotation is feasible only when <em>L</em> ≥ <em>R</em> + |<em>E</em>|.`,
+        historical_context: `The earliest archaeological evidence with hydraulic drive comes from the Roman sawmill at Hierapolis (3rd century AD). It was documented in technical detail by Al-Jazari in 1206 and widely adopted in 18th-century steam engines and modern reciprocating engines.`,
+        industrial_uses: [
+            "Reciprocating internal combustion engines (Otto and Diesel cycles).",
+            "Reciprocating air compressors and piston pumps.",
+            "Mechanical eccentric stamping and forging presses.",
+            "Industrial sewing machines and reciprocating saw drives."
+        ]
+    },
+
+    "four_bar": {
+        name: "Four-bar linkage (4R)",
+        subtitle: "Closed single-DOF articulated planar linkage",
+        family: "Planar linkages",
+        input_label: "Continuous rotation",
+        output_label: "Oscillating rotation",
+        param_labels: {
+            ground: { label: "Fixed ground link (r₁)" },
+            crank: { label: "Input crank (r₂)" },
+            coupler: { label: "Coupler link (r₃)" },
+            rocker: { label: "Output rocker (r₄)" },
+            cp_length: { label: "Distance to coupler point P" },
+            cp_angle: { label: "Coupler point offset angle P" }
+        },
+        description: `Has mobility <em>M</em> = 3(4 − 1) − 2(4) = 1. Grashof's law determines whether any link can rotate a full 360° continuously: when <em>s</em> + <em>l</em> ≤ <em>p</em> + <em>q</em>, the shortest link can perform full revolutions. The transmission angle <em>μ</em> between coupler and rocker measures the effective force component; in engineering practice it is usually kept between 45° and 135°.`,
+        historical_context: `Formalized by Franz Reuleaux (1876) as the elementary unit of closed kinematic chains and treated analytically by Ferdinand Freudenstein (1955) in algebraic linkage synthesis.`,
+        industrial_uses: [
+            "Independent double-wishbone vehicle suspensions.",
+            "Beam pumping units (pumpjacks) in oil extraction.",
+            "Windshield wipers and articulated hatches.",
+            "Loader bucket linkages, excavators, and toggle presses."
+        ]
+    },
+
+    "scotch_yoke": {
+        name: "Scotch yoke",
+        subtitle: "Conversion to pure simple harmonic motion without secondary harmonics",
+        family: "Slider and slot",
+        input_label: "Continuous rotation",
+        output_label: "Reciprocating translation",
+        param_labels: {
+            crank: { label: "Crank radius (R)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <mi>a</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mo>−</mo><mi>R</mi><msup><mi>ω</mi><mn>2</mn></msup><mi>cos</mi><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo>
+                <mspace width="1em"/>
+                <mtext>(harmonic distortion THD = 0%)</mtext>
+            </math>`,
+        description: `Orthogonally projects a rotating crank pin onto a straight slot perpendicular to the output axis. Unlike the slider-crank, displacement, velocity, and acceleration are pure sinusoids free of higher harmonics. The mechanical trade-off is sliding contact in the slot under direct side loads and accelerated wear.`,
+        historical_context: `Widely used in 19th-century British steam pumps and marine machinery; still standard in quarter-turn valve actuators and sinusoidal test rigs.`,
+        industrial_uses: [
+            "Pneumatic and hydraulic actuators for ball and butterfly valves.",
+            "Fatigue test rigs and accelerometer calibration shakers.",
+            "Compact hermetic compressors.",
+            "Short-stroke reciprocating saws."
+        ]
+    },
+
+    "geneva": {
+        name: "Geneva drive (Maltese cross)",
+        subtitle: "Intermittent angular indexing with mechanical dwell lock",
+        family: "Intermittent mechanisms",
+        input_label: "Continuous rotation",
+        output_label: "Intermittent rotation",
+        param_labels: {
+            n_slots: { label: "Number of slots (N)", unit: "slots" },
+            center_distance: { label: "Center distance (C)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <mi>tan</mi><mi>β</mi><mo>(</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>)</mo>
+                <mo>=</mo>
+                <mfrac>
+                    <mrow><mo>−</mo><msub><mi>R</mi><mn>2</mn></msub><mi>sin</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow>
+                    <mrow><mi>C</mi><mo>−</mo><msub><mi>R</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></mrow>
+                </mfrac>
+                <mspace width="1em"/>
+                <mtext>for </mtext>
+                <mo>|</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>|</mo><mo>≤</mo>
+                <mfrac><mi>π</mi><mn>2</mn></mfrac><mo>−</mo><mfrac><mi>π</mi><mi>N</mi></mfrac>
+            </math>`,
+        description: `Transforms continuous rotation into discrete angular steps separated by a dwell period. The drive pin enters and leaves each slot tangentially, giving zero initial angular velocity and reducing engagement shock; during dwell, a locking disc immobilizes the driven wheel.`,
+        historical_context: `Originated in 17th-century Geneva watchmaking as a mainspring overwinding stop; later used extensively for intermittent film transport in 35 mm cinema projectors.`,
+        industrial_uses: [
+            "Rotary indexing tables in assembly lines and transfer machines.",
+            "Mechanical 35 mm and 70 mm film projectors.",
+            "Filling, labeling, and dosing packaging machines.",
+            "Tool changers in machining centers."
+        ]
+    },
+
+    "gears": {
+        name: "Spur gear pair",
+        subtitle: "Toothed transmission with constant angular velocity ratio",
+        family: "Gear transmissions",
+        input_label: "Continuous rotation",
+        output_label: "Continuous rotation",
+        param_labels: {
+            n1: { label: "Driving gear teeth (n₁)", unit: "teeth" },
+            n2: { label: "Driven gear teeth (n₂)", unit: "teeth" },
+            module: { label: "Standard module (m)" }
+        },
+        description: `Satisfies the fundamental law of gearing: the common normal at the contact point always passes through the fixed pitch point <em>P</em>, keeping the angular velocity ratio constant. Involute tooth profiles tolerate small variations in center distance <em>a</em> without degrading the transmission ratio.`,
+        historical_context: `Involute tooth geometry was formulated by Leonhard Euler in the 1760s and systematized for industrial practice by Robert Willis in the 19th century.`,
+        industrial_uses: [
+            "Parallel-shaft speed reducers.",
+            "Feed gearboxes and headstocks of lathes and milling machines.",
+            "External-gear hydraulic pumps.",
+            "Timing trains and shaft synchronization drives."
+        ]
+    },
+
+    "planetary": {
+        name: "Planetary (epicyclic) gear train",
+        subtitle: "Coaxial transmission governed by Willis's equation",
+        family: "Gear transmissions",
+        input_label: "Continuous rotation",
+        output_label: "Continuous rotation",
+        param_labels: {
+            n_sun: { label: "Sun gear teeth (Zs)", unit: "teeth" },
+            n_planet: { label: "Planet gear teeth (Zp)", unit: "teeth" },
+            n_ring: { label: "Ring gear teeth (Zr)", unit: "teeth" },
+            module: { label: "Module (m)" }
+        },
+        equation_html: `
+            <math display="block">
+                <msub><mi>Z</mi><mi>r</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>s</mi></msub><mo>+</mo><mn>2</mn><msub><mi>Z</mi><mi>p</mi></msub>
+                <mspace width="1em"/>
+                <mtext>(coaxial mesh condition)</mtext>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <mfrac>
+                    <mrow><msub><mi>ω</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow>
+                    <mrow><msub><mi>ω</mi><mi>r</mi></msub><mo>−</mo><msub><mi>ω</mi><mi>c</mi></msub></mrow>
+                </mfrac>
+                <mo>=</mo>
+                <mo>−</mo><mfrac><msub><mi>Z</mi><mi>r</mi></msub><msub><mi>Z</mi><mi>s</mi></msub></mfrac>
+                <mspace width="1em"/>
+                <mo>⇒</mo>
+                <mspace width="1em"/>
+                <mfrac><msub><mi>ω</mi><mi>s</mi></msub><msub><mi>ω</mi><mi>c</mi></msub></mfrac>
+                <mo>=</mo>
+                <mn>1</mn><mo>+</mo><mfrac><msub><mi>Z</mi><mi>r</mi></msub><msub><mi>Z</mi><mi>s</mi></msub></mfrac>
+                <mspace width="0.6em"/>
+                <mtext>(with </mtext><msub><mi>ω</mi><mi>r</mi></msub><mo>=</mo><mn>0</mn><mtext>)</mtext>
+            </math>`,
+        description: `Shares torque across multiple planet gears arranged symmetrically around the central axis, achieving high reduction ratios in a compact coaxial package. Willis's relation links the angular velocities of sun (<em>ω<sub>s</sub></em>), carrier (<em>ω<sub>c</sub></em>), and ring (<em>ω<sub>r</sub></em>). The simulator models a fixed ring gear (<em>ω<sub>r</sub></em> = 0).`,
+        historical_context: `Present in the Hellenistic Antikythera mechanism (ca. 150 BC) to model the lunar anomaly and used by James Watt in 1781 as a kinematic alternative to Pickard's patented crank.`,
+        industrial_uses: [
+            "Automatic automotive transmissions and hybrid power-split units.",
+            "Wind-turbine gearboxes and marine reduction drives.",
+            "Coaxial reducers in industrial robot joints.",
+            "Final wheel drives in earthmoving and mining machinery."
+        ]
+    },
+
+    "peaucellier": {
+        name: "Peaucellier-Lipkin inversor",
+        subtitle: "Mathematically exact straight-line generation using pin joints only",
+        family: "Straight-line mechanisms",
+        input_label: "Oscillating rotation",
+        output_label: "Exact straight-line translation",
+        param_labels: {
+            a: { label: "Crank and base (a)" },
+            b: { label: "Long arms (b)" },
+            c: { label: "Rhombus side (c)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <msub><mi>x</mi><mi>P</mi></msub>
+                <mo>=</mo>
+                <mfrac><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac>
+                <mo>=</mo><mtext>constant</mtext>
+            </math>`,
+        description: `Applies planar circular inversion through an articulated rhombus of side <em>c</em> and two long arms <em>b</em> pivoted at the fixed pole <em>O</em>. Since point <em>A</em> traces a circle passing through <em>O</em>, its inverse point <em>P</em> describes a <strong>mathematically exact straight line</strong> using only revolute joints (no prismatic guides).`,
+        historical_context: `Devised by French officer Charles-Nicolas Peaucellier in 1864 and independently rediscovered by Yom Tov Lipkin in 1870, settling a problem open since the 18th century.`,
+        industrial_uses: [
+            "Articulated linear guides without sliding ways.",
+            "Low-friction optical benches and metrology instruments.",
+            "Historical piston-rod guidance mechanisms in steam engines and pumps."
+        ]
+    },
+
+    "chebyshev": {
+        name: "Chebyshev straight-line linkage",
+        subtitle: "Minimax straight-line approximation via crossed four-bar linkage",
+        family: "Straight-line mechanisms",
+        input_label: "Continuous rotation",
+        output_label: "Approximate straight-line translation",
+        param_labels: {
+            a: { label: "Scale factor (a)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <mi>max</mi><mo>|</mo><mi>y</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mn>1.5</mn><mi>a</mi><mo>|</mo>
+                <mo>≤</mo><mn>0.0008</mn><mi>a</mi>
+                <mspace width="1em"/>
+                <mtext>(useful central stroke)</mtext>
+            </math>`,
+        description: `Crossed four-bar linkage designed by Pafnuty Chebyshev to approximate a horizontal straight line with bounded deviation across its central stroke. With only 4 links—compared to 7 moving links in the Peaucellier inversor—it achieves minimal lateral error over its working range, illustrating the trade-off between exact geometry and mechanical simplicity.`,
+        historical_context: `Studied by Chebyshev around 1850 as part of his work on uniform function approximation, which gave rise to Chebyshev polynomials.`,
+        industrial_uses: [
+            "Articulated leg linkages in walking robots.",
+            "Lateral guidance in rear suspensions and lifting platforms.",
+            "Low-part-count planar straight-line manipulators."
+        ]
+    },
+
+    "pantograph": {
+        name: "Articulated pantograph",
+        subtitle: "Homothetic copying and scaling of planar trajectories",
+        family: "Copying and scaling",
+        input_label: "2D path",
+        output_label: "Scaled path",
+        param_labels: {
+            L1: { label: "Short arm (L₁)" },
+            L2: { label: "Extension (L₂)" }
+        },
+        description: `Two-DOF articulated parallelogram chain based on a homothety centered at fixed pole <em>O</em>. Any planar curve traced by input point <em>D<sub>in</sub></em> is reproduced exactly at output point <em>C<sub>out</sub></em> scaled by the constant factor <em>k</em> = (<em>L</em><sub>1</sub> + <em>L</em><sub>2</sub>) / <em>L</em><sub>1</sub>, preserving angles and geometric similarity.`,
+        historical_context: `Invented by Christoph Scheiner in 1603 for copying and scaling drawings and engravings. Used extensively in cartography, engineering drafting, and mechanical engraving for over three centuries.`,
+        industrial_uses: [
+            "Mechanical pantograph engravers for punches, dies, and nameplates.",
+            "Railway current collectors contacting overhead catenary lines.",
+            "Counterbalanced articulated arms in medical and industrial equipment.",
+            "Manual copy-milling machines."
+        ]
+    },
+
+    "cam_follower": {
+        name: "Radial cam with roller follower",
+        subtitle: "Harmonic lift law via higher kinematic pair",
+        family: "Higher-pair contact",
+        input_label: "Continuous rotation",
+        output_label: "Reciprocating translation",
+        param_labels: {
+            base_radius: { label: "Base radius (Rb)" },
+            lift: { label: "Maximum lift (h)" },
+            roller_radius: { label: "Roller radius (Rr)" }
+        },
+        velocity_html: `
+            <math display="block">
+                <mi>tan</mi><mi>φ</mi>
+                <mo>=</mo>
+                <mfrac><mn>1</mn><mi>r</mi></mfrac>
+                <mfrac><mrow><mi>d</mi><mi>r</mi></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac>
+                <mspace width="1em"/>
+                <mtext>(standard criterion: </mtext><mo>|</mo><mi>φ</mi><mo>|</mo><mo>≤</mo><mn>30</mn><mo>°</mo><mtext>)</mtext>
+            </math>`,
+        description: `Allows prescribing an arbitrary displacement law <em>s</em>(<em>θ</em>), including dwells and cycloidal or polynomial profiles controlling acceleration and jerk. The pressure angle <em>φ</em> between the profile normal and the follower axis is normally kept below 30° to prevent jamming in the follower guides.`,
+        historical_context: `Used since the Middle Ages in water-powered trip hammers and automata; modern mathematical cam synthesis matured in the 20th century with high-speed camshaft design.`,
+        industrial_uses: [
+            "Valve-train camshafts in reciprocating engines.",
+            "Single-spindle mechanical automatic screw machines.",
+            "Textile looms, packaging machinery, and synchronized feeders.",
+            "Mechanical fuel-injection and metering pumps."
+        ]
+    },
+
+    "ratchet": {
+        name: "Ratchet and pawl",
+        subtitle: "Discrete angular advance with unidirectional hold",
+        family: "Intermittent mechanisms",
+        input_label: "Oscillating rotation",
+        output_label: "Intermittent rotation",
+        param_labels: {
+            teeth: { label: "Number of teeth (Z)", unit: "teeth" },
+            radius: { label: "Outer radius (R)" }
+        },
+        equation_html: `
+            <math display="block">
+                <mi>Δ</mi><mi>θ</mi>
+                <mo>=</mo>
+                <mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>Z</mi></mfrac>
+                <mo>=</mo>
+                <mfrac><mrow><mn>360</mn><mo>°</mo></mrow><mi>Z</mi></mfrac>
+                <mspace width="1em"/>
+                <mtext>(minimum angular step)</mtext>
+            </math>`,
+        velocity_html: `
+            <math display="block">
+                <msub><mi>θ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+                <mo>=</mo>
+                <msub><mi>θ</mi><mi>k</mi></msub><mo>+</mo><mi>Δ</mi><mi>θ</mi>
+                <mspace width="1em"/>
+                <mtext>(locked unidirectional advance)</mtext>
+            </math>`,
+        description: `Combines an asymmetric sawtooth wheel with a pivoted pawl. On the forward stroke, the pawl drives the steep tooth flank for discrete angular advance; on the return stroke, it rides over the inclined flank while the retaining pawl blocks reverse rotation under load.`,
+        historical_context: `Used since antiquity in capstans, hoisting jacks, and lifting gear, and as a structural precursor to mechanical clock escapements.`,
+        industrial_uses: [
+            "Ratchet wrenches and manual tightening tools.",
+            "Capstans, winches, and mechanical holding hoists.",
+            "Parking brakes and mechanical tensioners.",
+            "Step-by-step feed mechanisms in manufacturing equipment."
+        ]
+    }
+};
+
+export const MECHANISM_CATALOG_EN = Object.fromEntries(
+    Object.entries(MECHANISM_CATALOG).map(([id, base]) => {
+        const ov = MECHANISM_CATALOG_EN_OVERRIDES[id] || {};
+        const params = Object.fromEntries(
+            Object.entries(base.params).map(([k, p]) => {
+                const pov = (ov.param_labels && ov.param_labels[k]) || {};
+                return [k, { ...p, ...pov }];
+            })
+        );
+        const { param_labels, ...restOv } = ov;
+        return [id, { ...base, ...restOv, params }];
+    })
+);
+
+export const MOTION_TRANSFORM_MATRIX_EN = [
+    {
+        input: "Continuous rotation",
+        output: "Reciprocating translation",
+        mechanisms: ["slider_crank", "scotch_yoke", "cam_follower"],
+        note: "Slider-crank introduces secondary harmonics; Scotch yoke delivers pure simple harmonic motion; radial cams allow arbitrary profiles with dwells."
+    },
+    {
+        input: "Continuous rotation",
+        output: "Oscillating rotation",
+        mechanisms: ["four_bar"],
+        note: "The Grashof crank-rocker inversion converts full rotation into bounded oscillation with a verifiable transmission angle."
+    },
+    {
+        input: "Continuous / oscillating rotation",
+        output: "Intermittent rotation",
+        mechanisms: ["geneva", "ratchet"],
+        note: "Geneva drives index with tangential pin entry and dwell locking; ratchet mechanisms advance step by step with unidirectional retention."
+    },
+    {
+        input: "Continuous rotation",
+        output: "Continuous rotation (different ratio)",
+        mechanisms: ["gears", "planetary"],
+        note: "Spur gear pairs reverse direction on parallel shafts; planetary trains achieve high reduction ratios in a coaxial layout."
+    },
+    {
+        input: "Continuous / oscillating rotation",
+        output: "Straight-line translation",
+        mechanisms: ["peaucellier", "chebyshev"],
+        note: "Peaucellier-Lipkin generates an exact straight line by circular inversion; Chebyshev provides a minimax approximation with fewer links."
+    },
+    {
+        input: "Arbitrary 2D trajectory",
+        output: "Scaled homothetic trajectory",
+        mechanisms: ["pantograph"],
+        note: "Reproduces any planar curve multiplied by a constant geometric scale factor while preserving similarity."
+    }
+];
+
+export function getMotionFilters(lang = "es") {
+    return lang === "en" ? MOTION_FILTERS_EN : MOTION_FILTERS;
+}
+
+export function getMechanismCatalog(lang = "es") {
+    return lang === "en" ? MECHANISM_CATALOG_EN : MECHANISM_CATALOG;
+}
+
+export function getMotionTransformMatrix(lang = "es") {
+    return lang === "en" ? MOTION_TRANSFORM_MATRIX_EN : MOTION_TRANSFORM_MATRIX;
+}
+

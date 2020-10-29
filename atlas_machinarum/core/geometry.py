@@ -1,3 +1,7 @@
+"""Primitivas geométricas 2D (puntos, vectores y rotaciones).
+2D geometric primitives (points, vectors, and rotations).
+"""
+
 import numpy as np
 from pydantic import BaseModel
 from typing import Tuple

@@ -3,10 +3,9 @@ from ..core.mechanism import Mechanism, State
 
 class Chebyshev(Mechanism):
     """
-    Chebyshev's approximate straight-line linkage.
-    It is a four-bar linkage where the crossed links and ground have specific proportions.
-    Common proportions: r1 (ground) = 2a, r2 (crank) = a, r3 (coupler) = 2.5a, r4 (rocker) = 2.5a
-    Coupler point is midway on the coupler.
+    Eslabonamiento de línea recta aproximada de Chebyshev / Chebyshev's approximate straight-line linkage.
+    Cuadrilátero articulado cruzado con proporciones r1 = 2a, r2 = a, r3 = 2.5a, r4 = 2.5a y punto acoplador central.
+    Crossed four-bar linkage with proportions r1 (ground) = 2a, r2 (crank) = a, r3 (coupler) = 2.5a, r4 (rocker) = 2.5a, and midpoint coupler tracer.
     """
     def __init__(self, a: float = 1.0):
         super().__init__(a=a)

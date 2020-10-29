@@ -1,3 +1,7 @@
+"""Esquemas declarativos y clase base para mecanismos planos.
+Declarative schemas and base class for planar mechanisms.
+"""
+
 from pydantic import BaseModel, Field
 from typing import Dict, List, Optional, Any, Union
 from enum import Enum
@@ -46,7 +50,7 @@ class MechanismSchema(BaseModel):
     output_type: MotionType
     
 class State(BaseModel):
-    """Represents a computed state of a mechanism at a specific input."""
+    """Representa el estado cinemático calculado de un mecanismo para una entrada dada / Represents a computed state of a mechanism at a specific input."""
     input_val: float
     points: Dict[str, tuple[float, float]]
     velocities: Dict[str, tuple[float, float]] = {}
@@ -54,7 +58,7 @@ class State(BaseModel):
     metrics: Dict[str, float] = {}
 
 class Mechanism:
-    """Base class for all mechanisms."""
+    """Clase base para todos los mecanismos planos / Base class for all planar mechanisms."""
     def __init__(self, **params):
         self.params = params
 

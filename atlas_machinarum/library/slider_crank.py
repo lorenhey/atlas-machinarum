@@ -3,12 +3,12 @@ from ..core.mechanism import Mechanism, State
 
 class SliderCrank(Mechanism):
     """
-    Slider-Crank Mechanism.
-    
-    Parameters:
-    - crank: length of the crank (R)
-    - rod: length of the connecting rod (L)
-    - offset: perpendicular distance from the crank center to the slider axis (E)
+    Mecanismo biela-manivela / Slider-Crank Mechanism.
+
+    Parámetros / Parameters (SI):
+    - crank: radio de la manivela (R) / length of the crank (R) [m]
+    - rod: longitud de la biela (L) / length of the connecting rod (L) [m]
+    - offset: descentrado respecto al eje de la corredera (E) / perpendicular offset from crank center to slider axis (E) [m]
     """
     def __init__(self, crank: float, rod: float, offset: float = 0.0):
         super().__init__(crank=crank, rod=rod, offset=offset)

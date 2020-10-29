@@ -1,23 +1,30 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light" data-theme-pref="system">
+<html lang="es" data-lang="es" data-theme="light" data-theme-pref="system">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ATLAS MACHINARUM — Atlas computacional de mecanismos y cinemática plana</title>
-    <meta name="description" content="Atlas computacional y paramétrico de mecanismos planos, eslabonamientos cinemáticos, levas y trenes de engranajes con resolución analítica en tiempo real.">
+    <meta name="description" content="Atlas computacional y paramétrico de mecanismos planos, eslabonamientos cinemáticos, levas y trenes de engranajes con resolución analítica en tiempo real. / Parametric computational atlas of planar mechanisms, kinematic linkages, cams, and gear trains with real-time analytical solving.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='7' y1='23' x2='13' y2='10' stroke='%23003d7a' stroke-width='2.5'/%3E%3Cline x1='13' y1='10' x2='25' y2='14' stroke='%23000000' stroke-width='2.5'/%3E%3Cline x1='25' y1='14' x2='25' y2='23' stroke='%23525252' stroke-width='2.5'/%3E%3Ccircle cx='7' cy='23' r='2.5' fill='%23991b1b'/%3E%3Ccircle cx='13' cy='10' r='2.5' fill='%23ffffff' stroke='%23000000' stroke-width='1.5'/%3E%3Ccircle cx='25' cy='14' r='2.5' fill='%23ffffff' stroke='%23000000' stroke-width='1.5'/%3E%3Ccircle cx='25' cy='23' r='2.5' fill='%23991b1b'/%3E%3C/svg%3E">
     <script>
         (function () {
             var pref = "system";
+            var lang = "es";
             try {
                 var saved = localStorage.getItem("atlas-theme-pref");
                 if (saved === "light" || saved === "dark" || saved === "system") {
                     pref = saved;
                 }
+                var savedLang = localStorage.getItem("atlas-lang");
+                if (savedLang === "es" || savedLang === "en") {
+                    lang = savedLang;
+                }
             } catch (e) {}
             var isDark = pref === "dark" || (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
             document.documentElement.setAttribute("data-theme-pref", pref);
             document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+            document.documentElement.setAttribute("data-lang", lang);
+            document.documentElement.lang = lang;
         })();
     </script>
     <link rel="stylesheet" href="css/style.css">
@@ -28,82 +35,89 @@
         <div class="header-top">
             <div class="masthead-title-block">
                 <h1 class="brand-title">ATLAS MACHINARUM</h1>
-                <p class="brand-subtitle">Atlas computacional de mecanismos planos y cinemática analítica</p>
+                <p class="brand-subtitle" data-i18n="brandSubtitle">Atlas computacional de mecanismos planos y cinemática analítica</p>
             </div>
 
             <div class="header-controls">
-                <div class="theme-control" role="group" aria-label="Tema visual">
-                    <span class="theme-label">Tema:</span>
+                <div class="lang-control" role="group" aria-label="Idioma / Language" data-i18n-aria="langGroupAria">
+                    <span class="theme-label" data-i18n="langLabel">Idioma:</span>
                     <div class="theme-segmented">
-                        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true">Sistema</button>
-                        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
-                        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+                        <button type="button" class="theme-btn" data-lang-choice="es" aria-pressed="true">ES</button>
+                        <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="false">EN</button>
                     </div>
                 </div>
-                <a class="repo-link" href="https://github.com/lorenhey/atlas-machinarum" target="_blank" rel="noopener">Repositorio (GitHub)</a>
+                <div class="theme-control" role="group" aria-label="Tema visual" data-i18n-aria="themeGroupAria">
+                    <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+                    <div class="theme-segmented">
+                        <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+                        <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+                        <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+                    </div>
+                </div>
+                <a class="repo-link" href="https://github.com/lorenhey/atlas-machinarum" target="_blank" rel="noopener" data-i18n="repoLink">Repositorio (GitHub)</a>
             </div>
         </div>
 
-        <nav class="primary-nav" aria-label="Secciones principales">
-            <button type="button" class="nav-btn active" data-tab="tab-workbench">Laboratorio</button>
-            <button type="button" class="nav-btn" data-tab="tab-theory">Tratado y ecuaciones</button>
-            <button type="button" class="nav-btn" data-tab="tab-matrix">Matriz de síntesis</button>
-            <button type="button" class="nav-btn" data-tab="tab-history">Historiografía</button>
-            <button type="button" class="nav-btn" data-tab="tab-api">API Python</button>
+        <nav class="primary-nav" aria-label="Secciones principales" data-i18n-aria="navAria">
+            <button type="button" class="nav-btn active" data-tab="tab-workbench" data-i18n="tabWorkbench">Laboratorio</button>
+            <button type="button" class="nav-btn" data-tab="tab-theory" data-i18n="tabTheory">Tratado y ecuaciones</button>
+            <button type="button" class="nav-btn" data-tab="tab-matrix" data-i18n="tabMatrix">Matriz de síntesis</button>
+            <button type="button" class="nav-btn" data-tab="tab-history" data-i18n="tabHistory">Historiografía</button>
+            <button type="button" class="nav-btn" data-tab="tab-api" data-i18n="tabApi">API Python</button>
         </nav>
     </header>
 
     <main class="app-container">
 
-        <!-- ==================== TAB 1: LABORATORIO CINEMÁTICO ==================== -->
-        <section class="tab-content active" id="tab-workbench" aria-label="Laboratorio cinemático">
+        <!-- ==================== TAB 1: LABORATORIO CINEMÁTICO / KINEMATIC WORKBENCH ==================== -->
+        <section class="tab-content active" id="tab-workbench" aria-label="Laboratorio cinemático" data-i18n-aria="workbenchAria">
             <aside class="workbench-sidebar">
                 <fieldset class="panel-fieldset">
-                    <legend>Selección de mecanismo</legend>
+                    <legend data-i18n="legendSelection">Selección de mecanismo</legend>
                     <div class="field-row">
                         <label class="field-label" for="motionFilter">
-                            <span>Filtrar por transformación</span>
-                            <span id="motionFilterCount">11 disponibles</span>
+                            <span data-i18n="labelFilter">Filtrar por transformación</span>
+                            <span id="motionFilterCount">11 mecanismos</span>
                         </label>
                         <select id="motionFilter" class="native-select"></select>
                     </div>
 
                     <div class="field-row">
-                        <label class="field-label" for="mechSelector">Mecanismo activo</label>
+                        <label class="field-label" for="mechSelector" data-i18n="labelActiveMech">Mecanismo activo</label>
                         <select id="mechSelector" class="native-select"></select>
                     </div>
 
                     <dl class="meta-list">
-                        <dt>Familia</dt>
+                        <dt data-i18n="metaFamily">Familia</dt>
                         <dd id="mechMetaFamily">Eslabonamientos planos</dd>
-                        <dt>Movilidad</dt>
+                        <dt data-i18n="metaMobility">Movilidad</dt>
                         <dd id="mechMetaDof">1 GDL</dd>
-                        <dt>Transformación</dt>
+                        <dt data-i18n="metaTransform">Transformación</dt>
                         <dd id="mechMetaMotion">Rotación continua → Rotación oscilante</dd>
                     </dl>
                 </fieldset>
 
                 <fieldset class="panel-fieldset">
-                    <legend>Parámetros geométricos (SI)</legend>
+                    <legend data-i18n="legendParams">Parámetros geométricos (SI)</legend>
                     <div class="fieldset-header-bar">
-                        <button type="button" class="link-btn" id="btnResetParams">Restablecer valores base</button>
+                        <button type="button" class="link-btn" id="btnResetParams" data-i18n="btnResetParams">Restablecer valores base</button>
                     </div>
                     <div id="paramsContainer"></div>
                 </fieldset>
 
                 <fieldset class="panel-fieldset">
-                    <legend>Lecturas cinemáticas</legend>
+                    <legend data-i18n="legendMetrics">Lecturas cinemáticas</legend>
                     <div id="metricsContainer"></div>
                 </fieldset>
 
                 <fieldset class="panel-fieldset">
-                    <legend>Comparación y exportación</legend>
+                    <legend data-i18n="legendExport">Comparación y exportación</legend>
                     <div class="action-stack">
-                        <button type="button" class="btn-tech" id="btnSnapshotOverlay">Fijar curva testigo</button>
+                        <button type="button" class="btn-tech" id="btnSnapshotOverlay" data-i18n="btnPinOverlay">Fijar curva testigo</button>
                         <p class="overlay-status" id="overlayStatus" aria-live="polite"></p>
                         <div class="btn-row">
-                            <button type="button" class="btn-tech" id="btnExportCSV">Exportar CSV</button>
-                            <button type="button" class="btn-tech" id="btnExportSVG">Exportar SVG</button>
+                            <button type="button" class="btn-tech" id="btnExportCSV" data-i18n="btnExportCSV">Exportar CSV</button>
+                            <button type="button" class="btn-tech" id="btnExportSVG" data-i18n="btnExportSVG">Exportar SVG</button>
                         </div>
                     </div>
                 </fieldset>
@@ -112,33 +126,33 @@
             <div class="workbench-stage">
                 <div class="stage-toolbar">
                     <div class="toolbar-group">
-                        <label class="check-option"><input type="checkbox" id="chkTrajectory" checked> Traza</label>
-                        <label class="check-option"><input type="checkbox" id="chkVelocities" checked> Velocidades</label>
-                        <label class="check-option"><input type="checkbox" id="chkLabels" checked> Cotas y nodos</label>
-                        <label class="check-option"><input type="checkbox" id="chkGrid" checked> Cuadrícula</label>
-                        <button type="button" class="btn-inline" id="btnResetView">Centrar vista</button>
+                        <label class="check-option"><input type="checkbox" id="chkTrajectory" checked> <span data-i18n="chkTrajectory">Traza</span></label>
+                        <label class="check-option"><input type="checkbox" id="chkVelocities" checked> <span data-i18n="chkVelocities">Velocidades</span></label>
+                        <label class="check-option"><input type="checkbox" id="chkLabels" checked> <span data-i18n="chkLabels">Cotas y nodos</span></label>
+                        <label class="check-option"><input type="checkbox" id="chkGrid" checked> <span data-i18n="chkGrid">Cuadrícula</span></label>
+                        <button type="button" class="btn-inline" id="btnResetView" data-i18n="btnResetView">Centrar vista</button>
                     </div>
-                    <span class="toolbar-hint">Arrastre: desplazar · Rueda: zoom · Espacio: pausa</span>
+                    <span class="toolbar-hint" data-i18n="toolbarHint">Arrastre: desplazar · Rueda: zoom · Espacio: pausa</span>
                 </div>
 
                 <div class="canvas-wrap">
-                    <canvas id="cadCanvas" aria-label="Plano cinemático bidimensional"></canvas>
+                    <canvas id="cadCanvas" aria-label="Plano cinemático bidimensional" data-i18n-aria="canvasAria"></canvas>
                 </div>
 
                 <div class="stage-playback">
                     <div class="playback-buttons">
-                        <button type="button" class="btn-inline" id="btnPlay" title="Pausar o reanudar (Espacio)">Pausar</button>
-                        <button type="button" class="btn-inline" id="btnResetAngle" title="Llevar ángulo de entrada a 0°">0°</button>
+                        <button type="button" class="btn-inline" id="btnPlay" title="Pausar o reanudar (Espacio)" data-i18n-title="btnPlayTitle">Pausar</button>
+                        <button type="button" class="btn-inline" id="btnResetAngle" title="Llevar ángulo de entrada a 0°" data-i18n-title="btnResetAngleTitle">0°</button>
                     </div>
 
                     <div class="scrub-container">
-                        <label class="scrub-label" for="angleScrubber">Entrada θ:</label>
+                        <label class="scrub-label" for="angleScrubber" data-i18n="scrubLabel">Entrada θ:</label>
                         <input type="range" class="angle-scrubber" id="angleScrubber" min="0" max="360" step="1" value="0">
                         <span class="angle-readout" id="angleReadout">0° (0.00 rad)</span>
                     </div>
 
                     <div class="speed-control">
-                        <label for="speedSelector">Velocidad:</label>
+                        <label for="speedSelector" data-i18n="speedLabel">Velocidad:</label>
                         <select class="speed-select" id="speedSelector">
                             <option value="0.25">0.25×</option>
                             <option value="0.5">0.5×</option>
@@ -151,21 +165,25 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: TRATADO Y ECUACIONES ==================== -->
-        <section class="tab-content" id="tab-theory" aria-label="Tratado y ecuaciones">
+        <!-- ==================== TAB 2: TRATADO Y ECUACIONES / TREATISE & EQUATIONS ==================== -->
+        <section class="tab-content" id="tab-theory" aria-label="Tratado y ecuaciones" data-i18n-aria="theoryAria">
             <div class="doc-scroll">
                 <article class="doc-container">
-                    <header class="doc-header">
+                    <header class="doc-header" data-lang-block="es">
                         <h1>Tratado de cinemática analítica de mecanismos planos</h1>
                         <p class="doc-lead">Ecuaciones de lazo vectorial, criterio de movilidad, condiciones de Grashof, ángulos de transmisión y fichas analíticas de los 11 mecanismos implementados.</p>
                     </header>
+                    <header class="doc-header" data-lang-block="en">
+                        <h1>Treatise on Analytical Kinematics of Planar Mechanisms</h1>
+                        <p class="doc-lead">Vector loop equations, mobility criterion, Grashof conditions, transmission angles, and analytical reference sheets for the 11 implemented mechanisms.</p>
+                    </header>
 
-                    <nav class="doc-toc" aria-label="Índice del tratado">
-                        <p class="doc-toc-title">Índice de mecanismos</p>
+                    <nav class="doc-toc" aria-label="Índice del tratado" data-i18n-aria="theoryTocAria">
+                        <p class="doc-toc-title" data-i18n="theoryTocTitle">Índice de mecanismos</p>
                         <ul class="doc-toc-list" id="theoryTocList"></ul>
                     </nav>
 
-                    <section class="doc-section">
+                    <section class="doc-section" data-lang-block="es">
                         <h2>Criterio de Grübler-Kutzbach para movilidad plana</h2>
                         <p>La movilidad o número de grados de libertad (<em>M</em>) de un mecanismo plano formado por <em>n</em> eslabones rígidos vinculados mediante <em>j</em><sub>1</sub> pares inferiores de un grado de libertad (revolución <em>R</em> o prismático <em>P</em>) y <em>j</em><sub>2</sub> pares superiores de dos grados de libertad (leva-seguidor o rodadura con deslizamiento) se expresa como:</p>
                         <div class="math-block">
@@ -183,10 +201,31 @@
                                 <mo>=</mo><mn>1</mn>
                             </math>
                         </div>
-                        <p>El criterio asume restricciones geométricamente independientes; existen mecanismos sobreconstrainidos (como el paralelogramo doble o eslabonamientos de Sarrus) donde la movilidad real supera el valor algebraico de la fórmula.</p>
+                        <p>El criterio asume restricciones geométricamente independientes; existen mecanismos sobrerrestringidos (como el paralelogramo doble o los eslabonamientos de Sarrus) donde la movilidad real supera el valor algebraico de la fórmula.</p>
                     </section>
 
-                    <section class="doc-section">
+                    <section class="doc-section" data-lang-block="en">
+                        <h2>Grübler-Kutzbach Criterion for Planar Mobility</h2>
+                        <p>The mobility or number of degrees of freedom (<em>M</em>) of a planar mechanism made of <em>n</em> rigid links connected by <em>j</em><sub>1</sub> one-DOF lower pairs (revolute <em>R</em> or prismatic <em>P</em>) and <em>j</em><sub>2</sub> two-DOF higher pairs (cam-follower or rolling with slip) is given by:</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>M</mi><mo>=</mo><mn>3</mn><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+                                <mo>−</mo><mn>2</mn><msub><mi>j</mi><mn>1</mn></msub>
+                                <mo>−</mo><msub><mi>j</mi><mn>2</mn></msub>
+                            </math>
+                        </div>
+                        <p>For a planar four-bar linkage (<em>n</em> = 4, <em>j</em><sub>1</sub> = 4, <em>j</em><sub>2</sub> = 0):</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>M</mi><mo>=</mo><mn>3</mn><mo>(</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo>)</mo>
+                                <mo>−</mo><mn>2</mn><mo>(</mo><mn>4</mn><mo>)</mo><mo>−</mo><mn>0</mn>
+                                <mo>=</mo><mn>1</mn>
+                            </math>
+                        </div>
+                        <p>The criterion assumes geometrically independent constraints; overconstrained mechanisms (such as the double parallelogram or Sarrus linkages) exhibit actual mobility greater than the algebraic formula predicts.</p>
+                    </section>
+
+                    <section class="doc-section" data-lang-block="es">
                         <h2>Ley de Grashof en eslabonamientos de cuatro barras</h2>
                         <p>Ordenando las longitudes de las cuatro barras como <em>s</em> ≤ <em>p</em> ≤ <em>q</em> ≤ <em>l</em>, la existencia de al menos un eslabón con rotación continua de 360° exige:</p>
                         <div class="math-block">
@@ -201,31 +240,56 @@
                         </ul>
                     </section>
 
+                    <section class="doc-section" data-lang-block="en">
+                        <h2>Grashof's Law for Four-Bar Linkages</h2>
+                        <p>Ordering the four link lengths as <em>s</em> ≤ <em>p</em> ≤ <em>q</em> ≤ <em>l</em>, the existence of at least one link capable of continuous 360° rotation requires:</p>
+                        <div class="math-block">
+                            <math display="block">
+                                <mi>s</mi><mo>+</mo><mi>l</mi><mo>≤</mo><mi>p</mi><mo>+</mo><mi>q</mi>
+                            </math>
+                        </div>
+                        <ul>
+                            <li><strong>Class I (<em>s</em> + <em>l</em> &lt; <em>p</em> + <em>q</em>)</strong>: depending on which link is the shortest <em>s</em>, the linkage forms a crank-rocker (<em>s</em> is the input), a double-crank (<em>s</em> is the ground), or a Grashof double-rocker (<em>s</em> is the coupler).</li>
+                            <li><strong>Change-point (<em>s</em> + <em>l</em> = <em>p</em> + <em>q</em>)</strong>: collinear singular configurations arise where assembly branches bifurcate.</li>
+                            <li><strong>Class II or Non-Grashof (<em>s</em> + <em>l</em> &gt; <em>p</em> + <em>q</em>)</strong>: no link completes a 360° revolution; all ground-pivoted links oscillate between geometric limits.</li>
+                        </ul>
+                    </section>
+
                     <div id="theoryArticles"></div>
                 </article>
             </div>
         </section>
 
-        <!-- ==================== TAB 3: MATRIZ DE SÍNTESIS ==================== -->
-        <section class="tab-content" id="tab-matrix" aria-label="Matriz de síntesis de movimiento">
+        <!-- ==================== TAB 3: MATRIZ DE SÍNTESIS / SYNTHESIS MATRIX ==================== -->
+        <section class="tab-content" id="tab-matrix" aria-label="Matriz de síntesis de movimiento" data-i18n-aria="matrixAria">
             <div class="doc-scroll">
                 <article class="doc-container">
-                    <header class="doc-header">
+                    <header class="doc-header" data-lang-block="es">
                         <h1>Matriz de síntesis de movimiento</h1>
                         <p class="doc-lead">Selección de mecanismos según el movimiento disponible en la entrada y el movimiento requerido en la salida. Seleccione un mecanismo para cargarlo directamente en el laboratorio.</p>
                     </header>
+                    <header class="doc-header" data-lang-block="en">
+                        <h1>Motion Synthesis Matrix</h1>
+                        <p class="doc-lead">Mechanism selection based on available input motion and required output motion. Select any mechanism to load it directly in the workbench.</p>
+                    </header>
 
                     <section class="doc-section">
-                        <h2>Transformaciones cinemáticas</h2>
-                        <p>El problema inverso (síntesis) parte de la especificación del movimiento de salida deseado y evalúa qué familias topológicas pueden materializarlo con márgenes aceptables de ángulo de transmisión y complejidad constructiva.</p>
+                        <div data-lang-block="es">
+                            <h2>Transformaciones cinemáticas</h2>
+                            <p>El problema inverso (síntesis) parte de la especificación del movimiento de salida deseado y evalúa qué familias topológicas pueden materializarlo con márgenes aceptables de ángulo de transmisión y complejidad constructiva.</p>
+                        </div>
+                        <div data-lang-block="en">
+                            <h2>Kinematic Transformations</h2>
+                            <p>The inverse problem (synthesis) starts from the specified output motion and evaluates which topological families can achieve it within acceptable transmission angle margins and constructive complexity.</p>
+                        </div>
 
                         <table class="tech-table">
                             <thead>
                                 <tr>
-                                    <th>Entrada</th>
-                                    <th>Salida</th>
-                                    <th>Mecanismos en el atlas</th>
-                                    <th>Criterio de selección</th>
+                                    <th data-i18n="matrixColInput">Entrada</th>
+                                    <th data-i18n="matrixColOutput">Salida</th>
+                                    <th data-i18n="matrixColMechs">Mecanismos en el atlas</th>
+                                    <th data-i18n="matrixColNote">Criterio de selección</th>
                                 </tr>
                             </thead>
                             <tbody id="matrixTableBody"></tbody>
@@ -235,10 +299,10 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 4: HISTORIOGRAFÍA ==================== -->
-        <section class="tab-content" id="tab-history" aria-label="Historiografía de la cinemática">
+        <!-- ==================== TAB 4: HISTORIOGRAFÍA / HISTORIOGRAPHY ==================== -->
+        <section class="tab-content" id="tab-history" aria-label="Historiografía de la cinemática" data-i18n-aria="historyAria">
             <div class="doc-scroll">
-                <article class="doc-container">
+                <article class="doc-container" data-lang-block="es">
                     <header class="doc-header">
                         <h1>Historiografía de la cinemática de mecanismos</h1>
                         <p class="doc-lead">Hitos fundamentales desde los accionamientos hidráulicos de la antigüedad tardía hasta la sistematización analítica de Reuleaux y Freudenstein.</p>
@@ -269,13 +333,45 @@
                         </ul>
                     </section>
                 </article>
+
+                <article class="doc-container" data-lang-block="en">
+                    <header class="doc-header">
+                        <h1>Historiography of Mechanism Kinematics</h1>
+                        <p class="doc-lead">Key milestones from late-antiquity hydraulic drives to the analytical systematization of Reuleaux and Freudenstein.</p>
+                    </header>
+
+                    <section class="doc-section">
+                        <h2>1. Slider-Crank and Motion Conversion</h2>
+                        <p>The earliest archaeological evidence of a waterwheel-driven crank and connecting rod comes from the Roman sawmill at Hierapolis (Phrygia, second half of the 3rd century AD), used to saw marble blocks with two simultaneous reciprocating frame saws.</p>
+                        <p>In 1206, Al-Jazari documented double-acting hydraulic piston pumps with crank-connecting-rod drives in <em>Kitāb fī ma'rifat al-hiyal al-handasiyya</em>, more than two centuries before the engineering notebooks of Francesco di Giorgio Martini and Leonardo da Vinci.</p>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>2. The Straight-Line Problem: From Watt to Peaucellier-Lipkin</h2>
+                        <p>In the 18th century, planing machines did not yet exist to machine long, accurate, low-friction prismatic guides for steam cylinders. In 1784 James Watt devised his parallel-motion linkage, guiding the piston rod through an approximation based on the inflection point of a higher-degree curve:</p>
+                        <blockquote class="doc-quote">
+                            "Though I am not over anxious after fame, yet I am more proud of the parallel motion than of any other mechanical invention I have ever made." — James Watt
+                        </blockquote>
+                        <p>For eighty years mathematicians debated whether an exact straight line could be traced using only revolute joints. The constructive proof arrived with Charles-Nicolas Peaucellier (1864) and Yom Tov Lipkin (1870) via planar circular inversion.</p>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>3. Franz Reuleaux and Kinematic Chain Theory</h2>
+                        <p>In 1876 Franz Reuleaux published <em>Theoretische Kinematik</em>, separating the geometry of motion from force analysis:</p>
+                        <ul>
+                            <li>Defined the <strong>kinematic pair</strong> through the geometric constraint between two contacting rigid bodies.</li>
+                            <li>Distinguished <em>lower pairs</em> (surface contact: revolute, prismatic, helical) from <em>higher pairs</em> (line or point contact: cams, gear tooth profiles).</li>
+                            <li>Established the concepts of <strong>closed kinematic chain</strong> and <strong>kinematic inversion</strong>, forming the basis of modern mechanism classification.</li>
+                        </ul>
+                    </section>
+                </article>
             </div>
         </section>
 
-        <!-- ==================== TAB 5: API PYTHON ==================== -->
-        <section class="tab-content" id="tab-api" aria-label="Documentación de la API en Python">
+        <!-- ==================== TAB 5: API PYTHON / PYTHON API ==================== -->
+        <section class="tab-content" id="tab-api" aria-label="Documentación de la API en Python" data-i18n-aria="apiAria">
             <div class="doc-scroll">
-                <article class="doc-container">
+                <article class="doc-container" data-lang-block="es">
                     <header class="doc-header">
                         <h1>Biblioteca científica en Python</h1>
                         <p class="doc-lead">Uso del paquete <code>atlas_machinarum</code> para cálculo cinemático paramétrico, clasificación de Grashof, servidor local y pruebas automatizadas.</p>
@@ -329,14 +425,73 @@ atlas-machinarum serve --port 8000
 pytest</code></pre>
                     </section>
                 </article>
+
+                <article class="doc-container" data-lang-block="en">
+                    <header class="doc-header">
+                        <h1>Python Scientific Library</h1>
+                        <p class="doc-lead">Using the <code>atlas_machinarum</code> package for parametric kinematic calculation, Grashof classification, local web server, and automated tests.</p>
+                    </header>
+
+                    <section class="doc-section">
+                        <h2>Local Installation</h2>
+                        <p>The repository installs as an editable Python package and includes a command-line interface (<code>atlas-machinarum</code>):</p>
+                        <pre class="code-block"><code>git clone https://github.com/lorenhey/atlas-machinarum.git
+cd atlas-machinarum
+pip install -e .</code></pre>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>Four-Bar Linkage: Grashof Condition and Transmission Angle</h2>
+                        <pre class="code-block"><code>import numpy as np
+from atlas_machinarum.library import FourBar
+
+# Lengths in meters (SI)
+fb = FourBar(ground=0.20, crank=0.05, coupler=0.15, rocker=0.15, cp_length=0.10, cp_angle=0.5)
+
+print("Grashof condition:", fb.grashof_condition())
+# CRANK_ROCKER
+
+state = fb.solve(theta2=np.pi / 4)
+print("Joint A:", state.points["A"])
+print("Joint B:", state.points["B"])
+print("Coupler point P:", state.points["P"])
+print("Transmission angle (rad):", state.metrics["transmission_angle"])</code></pre>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>Slider-Crank: Dead Centers and Stroke</h2>
+                        <pre class="code-block"><code>import numpy as np
+from atlas_machinarum.library import SliderCrank
+
+sc = SliderCrank(crank=0.05, rod=0.20, offset=0.0)
+
+tdc = sc.solve(0.0)
+bdc = sc.solve(np.pi)
+
+print("TDC (m):", tdc.points["B"][0])       # R + L = 0.25
+print("BDC (m):", bdc.points["B"][0])       # L - R = 0.15
+print("Stroke (m):", tdc.points["B"][0] - bdc.points["B"][0])  # 0.10</code></pre>
+                    </section>
+
+                    <section class="doc-section">
+                        <h2>CLI and Verification</h2>
+                        <pre class="code-block"><code>atlas-machinarum list
+atlas-machinarum serve --port 8000
+pytest</code></pre>
+                    </section>
+                </article>
             </div>
         </section>
 
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-lang-block="es">
         <span>ATLAS MACHINARUM — Dominio público (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a> · <a href="LICENSE" target="_blank" rel="noopener">LICENSE</a>).</span>
         <span>Obra original libre de restricciones; las dependencias externas del paquete Python conservan sus licencias originales.</span>
+    </footer>
+    <footer class="site-footer" data-lang-block="en">
+        <span>ATLAS MACHINARUM — Public domain (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 Universal</a> · <a href="LICENSE" target="_blank" rel="noopener">LICENSE</a>).</span>
+        <span>Original work free of restrictions; external Python package dependencies retain their original licenses.</span>
     </footer>
 
     <script type="module" src="js/app.js"></script>

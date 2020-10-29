@@ -3,22 +3,12 @@ from ..core.mechanism import Mechanism, State
 
 class Pantograph(Mechanism):
     """
-    Pantograph mechanism for scaling motion.
-    Points:
-    O2: Fixed origin
-    A: Input point on the first link
-    B: Joint connecting link 1 and link 2
-    C: Joint connecting link 3 and link 4
-    D: Output point
-    
-    Links form a parallelogram.
-    Let r1 = O2 to B
-    Let r2 = B to D
-    Let r3 = O2 to C
-    Let r4 = C to A
-    Parallelogram requires B-A || O2-C, so O2-B-A-C forms a parallelogram if tracing from A.
-    Usually: Fixed point O2, Input point A, Output point D.
-    O2-B-C-A is a parallelogram.
+    Mecanismo pantógrafo para escalado homotético de trayectorias / Pantograph mechanism for homothetic motion scaling.
+
+    Parámetros / Parameters (SI):
+    - L1: brazo corto del paralelogramo / short arm length [m]
+    - L2: extensión del brazo / extension arm length [m]
+    Factor de escala / Scale factor: k = (L1 + L2) / L1.
     """
     def __init__(self, L1: float = 0.2, L2: float = 0.4):
         # Simplest 2D pantograph: 

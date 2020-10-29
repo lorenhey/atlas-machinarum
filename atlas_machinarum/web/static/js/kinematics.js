@@ -1,38 +1,45 @@
 /**
- * ATLAS MACHINARUM — Motor Cinemático Analítico
+ * ATLAS MACHINARUM — Motor Cinemático Analítico / Analytical Kinematics Engine
  * Resolución analítica en plano 2D (unidades SI: m, rad, rad/s).
- * Dedicado al dominio público (CC0 1.0 Universal).
+ * Planar 2D analytical solving (SI units: m, rad, rad/s).
+ * Dominio público / Public domain (CC0 1.0 Universal).
  */
 
 export class KinematicsEngine {
     static TWO_PI = 2 * Math.PI;
 
     /**
-     * Biela-Manivela (Slider-Crank Mechanism)
+     * Biela-Manivela / Slider-Crank Mechanism
      */
-    static solveSliderCrank(params, theta) {
+    static solveSliderCrank(params, theta, lang = 'es') {
+        const isEn = lang === 'en';
         const { crank: R, rod: L, offset: E = 0.0 } = params;
         const Ax = R * Math.cos(theta);
         const Ay = R * Math.sin(theta);
 
         const deltaY = E - Ay;
         if (Math.abs(deltaY) > L) {
-            throw new Error(`Incompatibilidad geométrica: L (${L.toFixed(3)} m) < |E − Ay| (${Math.abs(deltaY).toFixed(4)} m)`);
+            throw new Error(
+                isEn
+                    ? `Geometric incompatibility: L (${L.toFixed(3)} m) < |E − Ay| (${Math.abs(deltaY).toFixed(4)} m)`
+                    : `Incompatibilidad geométrica: L (${L.toFixed(3)} m) < |E − Ay| (${Math.abs(deltaY).toFixed(4)} m)`
+            );
         }
 
         const deltaX = Math.sqrt(Math.max(0, L * L - deltaY * deltaY));
         const Bx = Ax + deltaX;
         const By = E;
 
-        // Velocidad analítica de la corredera (para omega = 1 rad/s)
+        // Velocidad analítica de la corredera / Analytical slider velocity (omega = 1 rad/s)
         const dDeltaY_dTheta = -R * Math.cos(theta);
         const vx = deltaX < 1e-6
             ? 0
             : -R * Math.sin(theta) - (deltaY * dDeltaY_dTheta) / deltaX;
 
-        // Ángulo de la biela (phi)
+        // Ángulo de la biela / Connecting rod angle (phi)
         const phi = Math.asin(Math.max(-1, Math.min(1, (Ay - E) / L)));
 
+        const fullRot = L >= (R + Math.abs(E));
         return {
             input: theta,
             points: {
@@ -47,15 +54,18 @@ export class KinematicsEngine {
                 stroke_pos: Bx,
                 rod_angle_deg: (phi * 180 / Math.PI),
                 slider_velocity: vx,
-                grashof: L >= (R + Math.abs(E)) ? "Rotación completa admisible" : "Oscilación limitada"
+                grashof: fullRot
+                    ? (isEn ? "Full rotation feasible" : "Rotación completa admisible")
+                    : (isEn ? "Limited oscillation" : "Oscilación limitada")
             }
         };
     }
 
     /**
-     * Eslabonamiento de Cuatro Barras (Four-Bar Linkage)
+     * Eslabonamiento de Cuatro Barras / Four-Bar Linkage
      */
-    static solveFourBar(params, theta2, assemblyMode = 1) {
+    static solveFourBar(params, theta2, assemblyMode = 1, lang = 'es') {
+        const isEn = lang === 'en';
         const { ground: r1, crank: r2, coupler: r3, rocker: r4, cp_length = 0.0, cp_angle = 0.0 } = params;
         const O2 = [0, 0];
         const O4 = [r1, 0];
@@ -69,7 +79,11 @@ export class KinematicsEngine {
         const D = Math.sqrt(D2);
 
         if (D > r3 + r4 || D < Math.abs(r3 - r4)) {
-            throw new Error(`El lazo no cierra en θ₂ = ${(theta2 * 180 / Math.PI).toFixed(1)}° (D = ${D.toFixed(3)} m)`);
+            throw new Error(
+                isEn
+                    ? `Loop does not close at θ₂ = ${(theta2 * 180 / Math.PI).toFixed(1)}° (D = ${D.toFixed(3)} m)`
+                    : `El lazo no cierra en θ₂ = ${(theta2 * 180 / Math.PI).toFixed(1)}° (D = ${D.toFixed(3)} m)`
+            );
         }
 
         const cosAlpha = Math.max(-1, Math.min(1, (r3 * r3 + D2 - r4 * r4) / (2 * r3 * D)));
@@ -106,14 +120,14 @@ export class KinematicsEngine {
 
         let grashof = "";
         if (s.val + l.val < p.val + q.val - 1e-9) {
-            if (s.id === 'crank') grashof = "Manivela-balancín";
-            else if (s.id === 'ground') grashof = "Doble manivela";
-            else if (s.id === 'coupler') grashof = "Doble balancín (Grashof)";
-            else grashof = "Balancín-manivela";
+            if (s.id === 'crank') grashof = isEn ? "Crank-rocker" : "Manivela-balancín";
+            else if (s.id === 'ground') grashof = isEn ? "Double-crank" : "Doble manivela";
+            else if (s.id === 'coupler') grashof = isEn ? "Double-rocker (Grashof)" : "Doble balancín (Grashof)";
+            else grashof = isEn ? "Rocker-crank" : "Balancín-manivela";
         } else if (Math.abs((s.val + l.val) - (p.val + q.val)) <= 1e-9) {
-            grashof = "Punto de cambio";
+            grashof = isEn ? "Change-point" : "Punto de cambio";
         } else {
-            grashof = "No-Grashof (doble balancín)";
+            grashof = isEn ? "Non-Grashof (double-rocker)" : "No-Grashof (doble balancín)";
         }
 
         const muDeg = mu * 180 / Math.PI;
@@ -133,7 +147,9 @@ export class KinematicsEngine {
             },
             metrics: {
                 transmission_angle_deg: muDeg,
-                transmission_quality: optimalTransmission ? "Admisible (45°–135°)" : "Fuera de rango óptimo",
+                transmission_quality: optimalTransmission
+                    ? (isEn ? "Acceptable (45°–135°)" : "Admisible (45°–135°)")
+                    : (isEn ? "Outside optimal range" : "Fuera de rango óptimo"),
                 transmission_ok: optimalTransmission,
                 grashof_type: grashof,
                 coupler_angle_deg: (theta3 * 180 / Math.PI)
@@ -142,9 +158,10 @@ export class KinematicsEngine {
     }
 
     /**
-     * Yugo Escocés (Scotch Yoke Mechanism)
+     * Yugo Escocés / Scotch Yoke Mechanism
      */
-    static solveScotchYoke(params, theta) {
+    static solveScotchYoke(params, theta, lang = 'es') {
+        const isEn = lang === 'en';
         const { crank: R } = params;
         const Ax = R * Math.cos(theta);
         const Ay = R * Math.sin(theta);
@@ -172,15 +189,16 @@ export class KinematicsEngine {
                 displacement: Yx,
                 velocity: vx,
                 acceleration: ax,
-                harmonic_purity: "Armónico simple puro (THD 0 %)"
+                harmonic_purity: isEn ? "Pure simple harmonic (THD 0%)" : "Armónico simple puro (THD 0 %)"
             }
         };
     }
 
     /**
-     * Cruz de Malta / Mecanismo de Ginebra (Geneva Drive)
+     * Cruz de Malta / Geneva Drive
      */
-    static solveGeneva(params, theta) {
+    static solveGeneva(params, theta, lang = 'es') {
+        const isEn = lang === 'en';
         const { n_slots: N = 4, center_distance: C = 0.1 } = params;
         const R2 = C * Math.sin(Math.PI / N);
         const R3 = C * Math.cos(Math.PI / N);
@@ -212,7 +230,9 @@ export class KinematicsEngine {
             },
             vectors: {},
             metrics: {
-                engaged: engaged ? "Arrastre activo" : "Reposo bloqueado (dwell)",
+                engaged: engaged
+                    ? (isEn ? "Active indexing" : "Arrastre activo")
+                    : (isEn ? "Locked dwell" : "Reposo bloqueado (dwell)"),
                 driven_angle_deg: (beta * 180 / Math.PI),
                 crank_radius: R2,
                 wheel_radius: R3,
@@ -222,9 +242,10 @@ export class KinematicsEngine {
     }
 
     /**
-     * Par de Engranajes Rectos (Spur Gears)
+     * Par de Engranajes Rectos / Spur Gear Pair
      */
-    static solveGears(params, theta1) {
+    static solveGears(params, theta1, lang = 'es') {
+        const isEn = lang === 'en';
         const { n1 = 20, n2 = 40, module = 0.002, internal = false } = params;
         const r1 = (module * n1) / 2.0;
         const r2 = (module * n2) / 2.0;
@@ -246,22 +267,25 @@ export class KinematicsEngine {
                 center_distance: C,
                 pitch_r1: r1,
                 pitch_r2: r2,
-                type: internal ? "Engranaje interno" : "Engranaje externo"
+                type: internal
+                    ? (isEn ? "Internal gear pair" : "Engranaje interno")
+                    : (isEn ? "External gear pair" : "Engranaje externo")
             }
         };
     }
 
     /**
-     * Tren Epicicloidal / Planetario (Planetary Gears)
+     * Tren Epicicloidal / Planetary Gear Train
      */
-    static solvePlanetary(params, thetaSun) {
+    static solvePlanetary(params, thetaSun, lang = 'es') {
+        const isEn = lang === 'en';
         const { n_sun = 20, n_planet = 20, n_ring = 60, module = 0.002 } = params;
         const rSun = (n_sun * module) / 2;
         const rPlanet = (n_planet * module) / 2;
         const rRing = (n_ring * module) / 2;
         const rCarrier = rSun + rPlanet;
 
-        // Ecuación de Willis (corona fija: omega_r = 0)
+        // Ecuación de Willis / Willis equation (corona fija / fixed ring: omega_r = 0)
         const ratioCarrier = n_sun / (n_sun + n_ring);
         const thetaCarrier = thetaSun * ratioCarrier;
 
@@ -285,7 +309,9 @@ export class KinematicsEngine {
                 carrier_angle_deg: (thetaCarrier * 180 / Math.PI),
                 planet_spin_deg: (thetaPlanet * 180 / Math.PI),
                 reduction: `${(1 / ratioCarrier).toFixed(2)} : 1`,
-                mesh_closure: meshValid ? "Cierre coaxial exacto" : `Desajuste (Zr ≠ Zs + 2Zp)`,
+                mesh_closure: meshValid
+                    ? (isEn ? "Exact coaxial mesh" : "Cierre coaxial exacto")
+                    : (isEn ? "Mismatch (Zr ≠ Zs + 2Zp)" : "Desajuste (Zr ≠ Zs + 2Zp)"),
                 mesh_ok: meshValid,
                 sun_radius: rSun,
                 planet_radius: rPlanet,
@@ -295,24 +321,32 @@ export class KinematicsEngine {
     }
 
     /**
-     * Inversor de Peaucellier-Lipkin (Línea Recta Exacta)
+     * Inversor de Peaucellier-Lipkin / Peaucellier-Lipkin Exact Straight-Line Inversor
      */
-    static solvePeaucellier(params, theta) {
+    static solvePeaucellier(params, theta, lang = 'es') {
+        const isEn = lang === 'en';
         const { a = 0.1, b = 0.3, c = 0.1 } = params;
         if (b <= c) {
-            throw new Error("El brazo largo b debe ser estrictamente mayor que el lado del rombo c.");
+            throw new Error(
+                isEn
+                    ? "Long arm b must be strictly greater than rhombus side c."
+                    : "El brazo largo b debe ser estrictamente mayor que el lado del rombo c."
+            );
         }
 
         const O = [0, 0];
         const Oprime = [a, 0];
 
-        // Limitar el giro en la vecindad singular theta = pi (donde A -> O)
         const Ax = a + a * Math.cos(theta);
         const Ay = a * Math.sin(theta);
 
         const distOA = Math.sqrt(Ax * Ax + Ay * Ay);
         if (distOA < 1e-4 || distOA > 2 * a + 1e-9) {
-            throw new Error("Configuración singular: el punto A converge al polo fijo O (θ ≈ 180°).");
+            throw new Error(
+                isEn
+                    ? "Singular configuration: point A converges to fixed pole O (θ ≈ 180°)."
+                    : "Configuración singular: el punto A converge al polo fijo O (θ ≈ 180°)."
+            );
         }
 
         const k2 = b * b - c * c;
@@ -320,7 +354,11 @@ export class KinematicsEngine {
 
         const halfDiagAP = (distOP - distOA) / 2;
         if (Math.abs(halfDiagAP) > c) {
-            throw new Error(`El rombo se colapsa en θ = ${(theta * 180 / Math.PI).toFixed(1)}° (semidiagonal ${Math.abs(halfDiagAP).toFixed(3)} m > c = ${c.toFixed(3)} m).`);
+            throw new Error(
+                isEn
+                    ? `Rhombus collapses at θ = ${(theta * 180 / Math.PI).toFixed(1)}° (half-diagonal ${Math.abs(halfDiagAP).toFixed(3)} m > c = ${c.toFixed(3)} m).`
+                    : `El rombo se colapsa en θ = ${(theta * 180 / Math.PI).toFixed(1)}° (semidiagonal ${Math.abs(halfDiagAP).toFixed(3)} m > c = ${c.toFixed(3)} m).`
+            );
         }
 
         const ux = Ax / distOA;
@@ -360,9 +398,10 @@ export class KinematicsEngine {
     }
 
     /**
-     * Eslabonamiento de Línea Recta de Chebyshev (Aproximada)
+     * Eslabonamiento de Línea Recta de Chebyshev / Chebyshev Straight-Line Linkage
      */
-    static solveChebyshev(params, theta2) {
+    static solveChebyshev(params, theta2, lang = 'es') {
+        const isEn = lang === 'en';
         const { a = 0.1 } = params;
         const r1 = 2 * a;
         const r2 = a;
@@ -382,7 +421,11 @@ export class KinematicsEngine {
         const D = Math.sqrt(D2);
 
         if (D > r3 + r4 || D < Math.abs(r3 - r4)) {
-            throw new Error("Límite de carrera alcanzado en el eslabonamiento de Chebyshev.");
+            throw new Error(
+                isEn
+                    ? "Stroke limit reached in the Chebyshev linkage."
+                    : "Límite de carrera alcanzado en el eslabonamiento de Chebyshev."
+            );
         }
 
         const cosAlpha = Math.max(-1, Math.min(1, (r3 * r3 + D2 - r4 * r4) / (2 * r3 * D)));
@@ -416,7 +459,7 @@ export class KinematicsEngine {
     }
 
     /**
-     * Pantógrafo (Pantograph Linkage)
+     * Pantógrafo / Pantograph Linkage
      */
     static solvePantograph(params, t) {
         const { L1 = 0.2, L2 = 0.4 } = params;
@@ -456,7 +499,7 @@ export class KinematicsEngine {
     }
 
     /**
-     * Leva Radial con Seguidor de Rodillo (Cam Follower)
+     * Leva Radial con Seguidor de Rodillo / Radial Cam with Roller Follower
      */
     static solveCamFollower(params, theta) {
         const { base_radius: Rb = 0.1, lift: h = 0.05, roller_radius: Rr = 0.02 } = params;
@@ -495,9 +538,10 @@ export class KinematicsEngine {
     }
 
     /**
-     * Trinquete y Uñeta (Ratchet & Pawl Mechanism)
+     * Trinquete y Uñeta / Ratchet & Pawl Mechanism
      */
-    static solveRatchet(params, theta) {
+    static solveRatchet(params, theta, lang = 'es') {
+        const isEn = lang === 'en';
         const { teeth = 12, radius = 0.1 } = params;
         const toothAngle = KinematicsEngine.TWO_PI / teeth;
 
@@ -523,43 +567,46 @@ export class KinematicsEngine {
                 teeth_count: teeth,
                 pitch_angle_deg: toothAngle * 180 / Math.PI,
                 wheel_angle_rad: wheelAngle,
-                phase: advancePhase ? "Empuje directo" : "Retorno libre (bloqueado)",
-                direction: "Unidireccional antirretorno"
+                phase: advancePhase
+                    ? (isEn ? "Forward drive" : "Empuje directo")
+                    : (isEn ? "Free return (locked)" : "Retorno libre (bloqueado)"),
+                direction: isEn ? "Unidirectional anti-reverse" : "Unidireccional antirretorno"
             }
         };
     }
 
     /**
-     * Despachador universal
+     * Despachador universal / Universal solver dispatcher
      */
-    static solve(name, params, inputVal) {
+    static solve(name, params, inputVal, lang = 'es') {
         switch (name) {
-            case 'slider_crank': return this.solveSliderCrank(params, inputVal);
-            case 'four_bar': return this.solveFourBar(params, inputVal);
-            case 'scotch_yoke': return this.solveScotchYoke(params, inputVal);
-            case 'geneva': return this.solveGeneva(params, inputVal);
-            case 'gears': return this.solveGears(params, inputVal);
-            case 'planetary': return this.solvePlanetary(params, inputVal);
-            case 'peaucellier': return this.solvePeaucellier(params, inputVal);
-            case 'chebyshev': return this.solveChebyshev(params, inputVal);
+            case 'slider_crank': return this.solveSliderCrank(params, inputVal, lang);
+            case 'four_bar': return this.solveFourBar(params, inputVal, 1, lang);
+            case 'scotch_yoke': return this.solveScotchYoke(params, inputVal, lang);
+            case 'geneva': return this.solveGeneva(params, inputVal, lang);
+            case 'gears': return this.solveGears(params, inputVal, lang);
+            case 'planetary': return this.solvePlanetary(params, inputVal, lang);
+            case 'peaucellier': return this.solvePeaucellier(params, inputVal, lang);
+            case 'chebyshev': return this.solveChebyshev(params, inputVal, lang);
             case 'pantograph': return this.solvePantograph(params, inputVal);
             case 'cam_follower': return this.solveCamFollower(params, inputVal);
-            case 'ratchet': return this.solveRatchet(params, inputVal);
-            default: throw new Error(`Mecanismo desconocido: ${name}`);
+            case 'ratchet': return this.solveRatchet(params, inputVal, lang);
+            default:
+                throw new Error(lang === 'en' ? `Unknown mechanism: ${name}` : `Mecanismo desconocido: ${name}`);
         }
     }
 
     /**
-     * Genera una trayectoria completa muestreada
+     * Genera una trayectoria completa muestreada / Generates a full sampled trajectory
      */
-    static generateTrajectory(name, params, steps = 180) {
+    static generateTrajectory(name, params, steps = 180, lang = 'es') {
         const path = [];
         const start = name === 'peaucellier' ? -Math.PI : 0;
         const stepSize = KinematicsEngine.TWO_PI / steps;
         for (let i = 0; i < steps; i++) {
             const theta = start + i * stepSize;
             try {
-                const state = this.solve(name, params, theta);
+                const state = this.solve(name, params, theta, lang);
                 path.push(state);
             } catch (err) {
                 continue;

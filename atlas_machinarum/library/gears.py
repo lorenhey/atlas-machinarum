@@ -3,13 +3,13 @@ import numpy as np
 
 class GearPair(Mechanism):
     """
-    Simple Spur Gear Pair.
-    
-    Parameters:
-    - n1: number of teeth of driving gear
-    - n2: number of teeth of driven gear
-    - module: gear module (m) in mm (Pitch diameter D = m * N)
-    - internal: if True, gear 2 is an internal ring gear
+    Par de engranajes rectos / Simple Spur Gear Pair.
+
+    Parámetros / Parameters:
+    - n1: dientes del engranaje conductor / number of teeth of driving gear
+    - n2: dientes del engranaje conducido / number of teeth of driven gear
+    - module: módulo del engranaje (m), diámetro primitivo D = m * N / gear module (m), pitch diameter D = m * N
+    - internal: si es True, el engranaje 2 es corona interna / if True, gear 2 is an internal ring gear
     """
     def __init__(self, n1: int, n2: int, module: float = 1.0, internal: bool = False):
         super().__init__(n1=n1, n2=n2, module=module, internal=internal)
@@ -45,12 +45,13 @@ class GearPair(Mechanism):
 
 class PlanetaryGear(Mechanism):
     """
-    Planetary (Epicyclic) Gear Train.
-    Parameters:
-    - n_sun: Number of teeth on the sun gear
-    - n_planet: Number of teeth on the planet gear
-    - n_ring: Number of teeth on the ring gear
-    - module: Gear module
+    Tren de engranajes epicicloidal o planetario / Planetary (Epicyclic) Gear Train.
+
+    Parámetros / Parameters (SI):
+    - n_sun: número de dientes del sol / number of teeth on the sun gear
+    - n_planet: número de dientes del satélite / number of teeth on the planet gear
+    - n_ring: número de dientes de la corona / number of teeth on the ring gear
+    - module: módulo del engranaje / gear module [m]
     """
     def __init__(self, n_sun: int = 20, n_planet: int = 20, n_ring: int = 60, module: float = 0.002):
         # Geometric check: n_ring = n_sun + 2 * n_planet

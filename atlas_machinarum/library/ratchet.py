@@ -3,8 +3,11 @@ from ..core.mechanism import Mechanism, State
 
 class Ratchet(Mechanism):
     """
-    Ratchet and pawl mechanism.
-    Models the discrete angular progression.
+    Mecanismo de trinquete y uñeta (avance angular discreto) / Ratchet and pawl mechanism (discrete angular progression).
+
+    Parámetros / Parameters (SI):
+    - teeth: cantidad de dientes de la rueda / number of teeth on the ratchet wheel
+    - radius: radio exterior de la rueda / outer wheel radius [m]
     """
     def __init__(self, teeth: int = 12, radius: float = 0.1):
         super().__init__(teeth=teeth, radius=radius)

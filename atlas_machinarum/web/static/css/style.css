@@ -1,8 +1,8 @@
 /**
  * ATLAS MACHINARUM — Hoja de estilos técnica (Blanco y negro clásico)
- * Identidad: lámina de cinemática / manual de ingeniería mecánica.
- * Sin dependencias externas ni frameworks CSS.
- * Dedicado al dominio público (CC0 1.0 Universal).
+ * Technical stylesheet (Classic black and white) — kinematic plate / mechanical handbook.
+ * Sin dependencias externas ni frameworks CSS / Zero external dependencies or CSS frameworks.
+ * Dominio público / Public domain (CC0 1.0 Universal).
  */
 
 :root,
@@ -156,11 +156,17 @@ select {
     flex-wrap: wrap;
 }
 
+.lang-control,
 .theme-control {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 0.85rem;
+}
+
+:root[data-lang="es"] [data-lang-block="en"],
+:root[data-lang="en"] [data-lang-block="es"] {
+    display: none !important;
 }
 
 .theme-label {

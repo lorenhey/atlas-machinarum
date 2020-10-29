@@ -4,15 +4,15 @@ from typing import Optional, Tuple
 
 class FourBar(Mechanism):
     """
-    Four-Bar Linkage Mechanism.
-    
-    Parameters:
-    - ground: length of the fixed link (O2 to O4)
-    - crank: length of the input link (O2 to A)
-    - coupler: length of the connecting link (A to B)
-    - rocker: length of the output link (O4 to B)
-    - cp_length: distance from A to coupler point P
-    - cp_angle: angle of vector AP relative to vector AB (in radians)
+    Cuadrilátero articulado 4R / Four-Bar Linkage Mechanism.
+
+    Parámetros / Parameters (SI):
+    - ground: longitud de la bancada fija (O2 a O4) / length of the fixed link (O2 to O4) [m]
+    - crank: longitud de la manivela de entrada (O2 a A) / length of the input link (O2 to A) [m]
+    - coupler: longitud del acoplador (A a B) / length of the connecting link (A to B) [m]
+    - rocker: longitud del balancín de salida (O4 a B) / length of the output link (O4 to B) [m]
+    - cp_length: distancia desde A al punto acoplador P / distance from A to coupler point P [m]
+    - cp_angle: ángulo del vector AP respecto de AB / angle of vector AP relative to vector AB [rad]
     """
     def __init__(self, ground: float, crank: float, coupler: float, rocker: float, 
                  cp_length: float = 0.0, cp_angle: float = 0.0):

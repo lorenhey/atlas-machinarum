@@ -1,3 +1,7 @@
+"""Catálogo de mecanismos planos implementados en Atlas Machinarum.
+Catalog of planar mechanisms implemented in Atlas Machinarum.
+"""
+
 from .slider_crank import SliderCrank
 from .four_bar import FourBar
 from .scotch_yoke import ScotchYoke

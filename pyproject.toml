@@ -4,14 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas_machinarum"
-version = "0.1.0"
-description = "A computational atlas of mechanisms and motion."
+version = "1.6.0"
+description = "Modelado paramétrico y análisis cinemático de mecanismos planos / Parametric modeling and kinematic analysis of planar mechanisms."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
-authors = [
-    { name = "Loren" }
-]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
@@ -32,7 +29,6 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://lorenhey.github.io/atlas-machinarum/"
 Repository = "https://github.com/lorenhey/atlas-machinarum"
 
 [project.scripts]

@@ -1,3 +1,7 @@
+"""API FastAPI y servidor local de la interfaz web de Atlas Machinarum.
+FastAPI API and local web interface server for Atlas Machinarum.
+"""
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -9,7 +13,10 @@ from ..library import (
     SliderCrank, FourBar, ScotchYoke, GenevaDrive, GearPair, PlanetaryGear,
     PeaucellierLipkin, Chebyshev, Pantograph, CamFollower, Ratchet
 )
-app = FastAPI(title="Atlas Machinarum API")
+app = FastAPI(
+    title="Atlas Machinarum API",
+    description="API de modelado paramétrico y análisis cinemático de mecanismos planos / API for parametric modeling and kinematic analysis of planar mechanisms.",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -110,13 +117,13 @@ def search_mechanisms(input_type: str = None, output_type: str = None):
 @app.post("/api/simulate/{name}")
 def simulate(name: str, params: dict, steps: int = 100):
     if name not in MECHANISMS:
-        raise HTTPException(status_code=404, detail="Mechanism not found")
+        raise HTTPException(status_code=404, detail="Mecanismo no encontrado / Mechanism not found")
         
     cls = MECHANISMS[name]["class"]
     try:
         mech = cls(**params)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Invalid parameters: {e}")
+        raise HTTPException(status_code=400, detail=f"Parámetros inválidos / Invalid parameters: {e}")
         
     # Generate path
     # For now, input range is 0 to 2*pi
@@ -137,13 +144,13 @@ def simulate(name: str, params: dict, steps: int = 100):
             continue
             
     if not path_data:
-        raise HTTPException(status_code=400, detail="Could not simulate mechanism with given parameters (no valid assemblies).")
+        raise HTTPException(status_code=400, detail="No se pudo simular el mecanismo con los parámetros dados (sin ensamblajes válidos) / Could not simulate mechanism with given parameters (no valid assemblies).")
         
     return {"path": path_data}
 
 @app.post("/api/export/{name}")
 def export_csv(name: str, params: dict, steps: int = 100):
-    """Exports the mechanism path as CSV"""
+    """Exporta la trayectoria del mecanismo en formato CSV / Exports the mechanism path as CSV."""
     sim_data = simulate(name, params, steps)["path"]
     
     # We'll return it as a JSON payload for the frontend to download as CSV,
@@ -199,7 +206,7 @@ def get_license():
     if os.path.exists(license_path):
         with open(license_path, "r", encoding="utf-8") as f:
             return f.read()
-    raise HTTPException(status_code=404, detail="LICENSE file not found")
+    raise HTTPException(status_code=404, detail="Archivo LICENSE no encontrado / LICENSE file not found")
 
 @app.get("/", response_class=HTMLResponse)
 def get_index():
@@ -207,4 +214,4 @@ def get_index():
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
             return f.read()
-    return "<h1>Atlas Machinarum API Running. No UI built yet.</h1>"
+    return "<h1>API de Atlas Machinarum en ejecución (interfaz estática no encontrada) / Atlas Machinarum API Running (static UI not found).</h1>"

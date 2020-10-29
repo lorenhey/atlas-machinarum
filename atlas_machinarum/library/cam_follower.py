@@ -3,8 +3,12 @@ from ..core.mechanism import Mechanism, State
 
 class CamFollower(Mechanism):
     """
-    Radial cam with a translating roller follower.
-    Harmonic lift profile.
+    Leva radial con seguidor de rodillo traslante (perfil de alzada armónico) / Radial cam with a translating roller follower (harmonic lift profile).
+
+    Parámetros / Parameters (SI):
+    - base_radius: radio base de la leva / cam base circle radius [m]
+    - lift: alzada máxima / maximum lift [m]
+    - roller_radius: radio del rodillo seguidor / roller follower radius [m]
     """
     def __init__(self, base_radius: float = 0.1, lift: float = 0.05, roller_radius: float = 0.02):
         super().__init__(base_radius=base_radius, lift=lift, roller_radius=roller_radius)

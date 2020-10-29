@@ -3,11 +3,11 @@ from ..core.mechanism import Mechanism, State
 
 class ScotchYoke(Mechanism):
     """
-    Scotch Yoke Mechanism.
-    Translates continuous rotation into pure simple harmonic motion.
-    
-    Parameters:
-    - crank: radius of the crank (R)
+    Mecanismo de yugo escocés / Scotch Yoke Mechanism.
+    Convierte rotación continua en movimiento armónico simple puro / Translates continuous rotation into pure simple harmonic motion.
+
+    Parámetros / Parameters (SI):
+    - crank: radio de la manivela (R) / radius of the crank (R) [m]
     """
     def __init__(self, crank: float):
         super().__init__(crank=crank)

@@ -3,11 +3,11 @@ from ..core.mechanism import Mechanism, State
 
 class GenevaDrive(Mechanism):
     """
-    Geneva Drive Mechanism (Intermittent Motion).
-    
-    Parameters:
-    - n_slots: number of slots on the driven wheel (N >= 3)
-    - center_distance: distance between driving and driven shafts (C)
+    Cruz de Malta o mecanismo de Ginebra (movimiento intermitente) / Geneva Drive Mechanism (Intermittent Motion).
+
+    Parámetros / Parameters (SI):
+    - n_slots: número de ranuras de la rueda conducida (N >= 3) / number of slots on the driven wheel (N >= 3)
+    - center_distance: distancia entre ejes conductor y conducido (C) / distance between driving and driven shafts (C) [m]
     """
     def __init__(self, n_slots: int, center_distance: float):
         super().__init__(n_slots=n_slots, center_distance=center_distance)
